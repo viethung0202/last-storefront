@@ -12,7 +12,7 @@ type Published = { slug: string; title: string; version: number; data: PageData 
 // Renders the published page-builder version of `slug`; shows `fallback` when the
 // store hasn't published that page (404) so old stores keep their default home page.
 export function BuilderPage({ slug, fallback }: { slug: string; fallback: ReactNode }) {
-  const { store, products, collections, money } = useShop()
+  const { store, products, productsLoading, collections, money } = useShop()
   const query = useQuery<Published | null>(
     ['site-page', store.slug, slug],
     () => apiRequest(`/stores/${store.slug}/site/${slug}`),
@@ -29,7 +29,8 @@ export function BuilderPage({ slug, fallback }: { slug: string; fallback: ReactN
     [products, collections, money],
   )
 
-  if (query.isLoading && !query.data) return <p className="muted center">Loading...</p>
+  // wait for products too, or grids flash "No products in this collection yet"
+  if ((query.isLoading && !query.data) || (productsLoading && !products.length)) return <p className="muted center">Loading...</p>
   if (!query.data) return <>{fallback}</>
   return <>{renderPage(query.data.data, sections)}</>
 }

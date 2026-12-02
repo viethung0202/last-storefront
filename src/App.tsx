@@ -101,6 +101,7 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
       value={{
         store,
         products,
+        productsLoading: productsQuery.isLoading,
         collections: collectionsQuery.data,
         money: (amount) => formatMoney(amount, store.currency),
         cart,

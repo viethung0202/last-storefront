@@ -95,6 +95,7 @@ export function useDiscount(slug: string, subtotal: number) {
 export type Shop = {
   store: Store
   products: Product[] // ACTIVE only
+  productsLoading: boolean
   collections: Collection[]
   money: (amount: number | string) => string
   cart: ReturnType<typeof useCart>
