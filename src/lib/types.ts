@@ -1,4 +1,4 @@
-export type Store = { id: string; slug: string; name: string; currency: string; status?: 'ACTIVE' | 'SUSPENDED' }
+export type Store = { id: string; slug: string; name: string; currency: string; shippingFee?: string; status?: 'ACTIVE' | 'SUSPENDED' }
 
 export type Collection = { id: string; name: string; slug: string }
 
@@ -36,6 +36,11 @@ export type Order = {
   subtotal: string
   discountCode: string | null
   discountAmount: string
+  shippingFee: string
+  shippingAddress: string | null
+  carrier: string | null
+  trackingCode: string | null
+  shippingStatus: string | null
   total: string
   items: Array<{ id: string; productNameSnapshot: string; variantLabelSnapshot: string; unitPrice: string; quantity: number }>
   payments: Array<{ method: PaymentMethod; status: string }>

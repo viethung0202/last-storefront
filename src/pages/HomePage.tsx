@@ -30,6 +30,12 @@ export function LastOrder() {
           Refresh
         </button>
       </p>
+      {order.trackingCode ? (
+        <p>
+          Shipped with {order.carrier}, tracking code <strong>{order.trackingCode}</strong>
+          {order.shippingStatus ? ` · ${order.shippingStatus.replace(/_/g, ' ')}` : ''}
+        </p>
+      ) : null}
       {returned && payment?.status === 'PENDING' ? <p className="muted">Waiting for VNPAY to confirm the payment...</p> : null}
       {canRetry ? (
         <p>
