@@ -20,4 +20,6 @@ npm run build
 - **Theme settings** (`store.theme`): logo, announcement bar, menu, footer contact/social columns; header/footer use the home page palette (or the chosen one) and the accent colour
 - **B2B**: a signed-in wholesale customer sees wholesale prices everywhere (retail struck through); the server re-prices at checkout
 
+Nested blocks (a `slot` field such as `Columns.items`) are rendered by `renderPage`, which turns the child list into a component like Puck does.
+
 `src/builder/sections.tsx` and `sections.css` are identical copies of the admin's: change both.
