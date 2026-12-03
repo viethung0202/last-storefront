@@ -1,16 +1,21 @@
 import { useShop } from '../lib/shop'
 import type { Route } from '../lib/route'
+import { useThemeLook } from './Footer'
 
 export function Header({ route }: { route: Route }) {
   const { store, collections, cart, openCart, account } = useShop()
+  const theme = store.theme ?? {}
+  const look = useThemeLook()
+  // Theme settings -> Menu picks collections in order; no choice yet = every collection
+  const menu = theme.menu ? theme.menu.flatMap((slug) => collections.filter((c) => c.slug === slug)) : collections
   const active = (name: string, slug?: string) =>
     route.name === name && (!slug || (route.name === 'collection' && route.slug === slug)) ? 'active' : ''
   return (
     <>
-      <div className="announcement">Welcome to {store.name}</div>
-      <header className="site-header">
+      {theme.announcement ? <div className={`announcement sec-theme ${look}`}>{theme.announcement}</div> : null}
+      <header className={`site-header sec-theme ${look}`}>
         <a className="logo" href="#/">
-          {store.name}
+          {theme.logoUrl ? <img src={theme.logoUrl} alt={store.name} /> : store.name}
         </a>
         <nav aria-label="Main">
           <a href="#/" className={active('home')}>
@@ -19,7 +24,7 @@ export function Header({ route }: { route: Route }) {
           <a href="#/collections/all" className={active('collection', 'all')}>
             Catalog
           </a>
-          {collections.map((c) => (
+          {menu.map((c) => (
             <a key={c.id} href={`#/collections/${c.slug}`} className={active('collection', c.slug)}>
               {c.name}
             </a>

@@ -17,6 +17,7 @@ npm run build
 - Catalog and collections with filters/sort, product page with variants and **metafield specs**
 - Cart drawer, discount codes, checkout (COD or VNPAY, flat or GHN shipping)
 - **Customer accounts** (`#/account`): register, sign in, order history; checkout prefills the account
+- **Theme settings** (`store.theme`): logo, announcement bar, menu, footer contact/social columns; header/footer use the home page palette (or the chosen one) and the accent colour
 - **B2B**: a signed-in wholesale customer sees wholesale prices everywhere (retail struck through); the server re-prices at checkout
 
 `src/builder/sections.tsx` and `sections.css` are identical copies of the admin's: change both.

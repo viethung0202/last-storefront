@@ -1,12 +1,31 @@
+import type { CSSProperties } from 'react'
+import { lookClass } from '../builder/sections'
 import { useShop } from '../lib/shop'
+
+// Header/footer colours: Theme settings palette, else the published home page's palette and font
+export function useThemeLook() {
+  const { store, home } = useShop()
+  const props = home.page?.data.root?.props ?? {}
+  return lookClass(store.theme?.palette ?? props.palette, props.font)
+}
+
+const SOCIALS = [
+  ['facebook', 'Facebook'],
+  ['instagram', 'Instagram'],
+  ['tiktok', 'TikTok'],
+] as const
 
 export function Footer({ onChangeStore }: { onChangeStore?: () => void }) {
   const { store, collections } = useShop()
+  const look = useThemeLook()
+  const info = store.theme?.footer ?? {}
+  const socials = SOCIALS.filter(([key]) => info[key])
+  const contact = info.phone || info.email || info.address
   return (
-    <footer className="site-footer">
+    <footer className={`site-footer sec-theme ${look}`} style={{ '--footer-cols': 1 + (contact ? 1 : 0) + (socials.length ? 1 : 0) } as CSSProperties}>
       <div>
         <strong>{store.name}</strong>
-        <p>Thanks for visiting. Browse the catalog and check out as a guest, no account needed.</p>
+        <p>{info.about ?? 'Thanks for visiting. Browse the catalog and check out as a guest, no account needed.'}</p>
       </div>
       <div>
         <strong>Shop</strong>
@@ -17,6 +36,24 @@ export function Footer({ onChangeStore }: { onChangeStore?: () => void }) {
           </a>
         ))}
       </div>
+      {contact ? (
+        <div>
+          <strong>Contact</strong>
+          {info.phone ? <a href={`tel:${info.phone.replace(/[^\d+]/g, '')}`}>{info.phone}</a> : null}
+          {info.email ? <a href={`mailto:${info.email}`}>{info.email}</a> : null}
+          {info.address ? <p>{info.address}</p> : null}
+        </div>
+      ) : null}
+      {socials.length ? (
+        <div>
+          <strong>Follow us</strong>
+          {socials.map(([key, label]) => (
+            <a key={key} href={info[key]} target="_blank" rel="noopener noreferrer">
+              {label}
+            </a>
+          ))}
+        </div>
+      ) : null}
       <div className="footer-note">
         &copy; {new Date().getFullYear()} {store.name}. Powered by Hula.
         {onChangeStore ? (

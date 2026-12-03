@@ -1,4 +1,17 @@
-export type Store = { id: string; slug: string; name: string; currency: string; shippingFee?: string; status?: 'ACTIVE' | 'SUSPENDED' }
+import type { PageData } from '../builder/sections'
+
+export type Theme = {
+  logoUrl?: string
+  announcement?: string
+  menu?: string[] // collection slugs; missing = every collection
+  palette?: string // missing = follow the home page
+  accent?: string
+  footer?: { about?: string; phone?: string; email?: string; address?: string; facebook?: string; instagram?: string; tiktok?: string }
+}
+
+export type Store = { id: string; slug: string; name: string; currency: string; shippingFee?: string; status?: 'ACTIVE' | 'SUSPENDED'; theme?: Theme | null }
+
+export type PublishedPage = { slug: string; title: string; version: number; data: PageData }
 
 export type Collection = { id: string; name: string; slug: string }
 

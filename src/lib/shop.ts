@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { apiRequest } from './api'
 import { readStorage, variantLabel } from './format'
-import type { Collection, LastOrder, Product, Store, Variant } from './types'
+import type { Collection, LastOrder, Product, PublishedPage, Store, Variant } from './types'
 
 export type CartLine = { variant: Variant; product: Product; quantity: number; label: string }
 
@@ -140,6 +140,8 @@ export type Shop = {
   lastOrder: LastOrder | null
   setLastOrder: (order: LastOrder) => void
   account: ReturnType<typeof useAccount>
+  // published home page, loaded once: BuilderPage renders it, header/footer take its palette/font
+  home: { page: PublishedPage | null; loading: boolean }
 }
 
 export const ShopContext = createContext<Shop>(null as unknown as Shop)

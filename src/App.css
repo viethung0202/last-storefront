@@ -69,7 +69,8 @@ label { display: grid; gap: 6px; font-size: 0.9rem; }
   background: #fff; border-bottom: 1px solid var(--line);
 }
 .site-header { box-sizing: border-box; width: 100%; }
-.logo { font-size: 1.5rem; text-decoration: none; }
+.logo { font-size: 1.5rem; text-decoration: none; font-family: var(--sec-heading-font, inherit); }
+.logo img { display: block; max-height: 44px; max-width: 180px; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: 6px 22px; flex: 1; }
 .site-header nav a { text-decoration: none; padding: 2px 0; border-bottom: 1px solid transparent; }
 .site-header nav a:hover, .site-header nav a.active { border-bottom-color: var(--ink); }
@@ -177,7 +178,7 @@ label { display: grid; gap: 6px; font-size: 0.9rem; }
 .summary h2 { font-size: 1.1rem; }
 
 /* footer */
-.site-footer { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; max-width: var(--page); margin: 40px auto 0; padding: 32px 24px; border-top: 1px solid var(--line); box-sizing: border-box; }
+.site-footer { display: grid; grid-template-columns: 2fr repeat(var(--footer-cols, 1), 1fr); gap: 24px; max-width: var(--page); margin: 40px auto 0; padding: 32px 24px; border-top: 1px solid var(--line); box-sizing: border-box; }
 .site-footer div { display: grid; gap: 6px; align-content: start; }
 .site-footer a { text-decoration: none; color: var(--muted); }
 .site-footer p { margin: 0; color: var(--muted); }
@@ -213,3 +214,11 @@ label { display: grid; gap: 6px; font-size: 0.9rem; }
 .product-specs dt { color: var(--muted, #6b6b6b); }
 .product-specs dd { margin: 0; }
 .account-b2b { display: inline-block; margin: 6px 0 0; padding: 4px 10px; border-radius: 999px; background: #eef6ee; color: #1f5f2c; font-size: 0.9rem; }
+
+/* themed header/footer (Theme settings / home page palette): sections.css .sec-theme sets the variables */
+.announcement.sec-theme { background: var(--sec-btn); color: var(--sec-btn-text); }
+.site-header.sec-theme { background: var(--sec-bg); border-bottom-color: color-mix(in srgb, var(--sec-text) 12%, transparent); }
+.site-header.sec-theme nav a:hover, .site-header.sec-theme nav a.active { border-bottom-color: var(--sec-accent); }
+.site-footer.sec-theme { margin-top: 0; background: var(--sec-surface); box-shadow: 0 0 0 100vmax var(--sec-surface); border-top: 0; }
+.site-footer.sec-theme a, .site-footer.sec-theme p, .site-footer.sec-theme .footer-note { color: var(--sec-muted); }
+.site-header.sec-theme :is(.cart-button, .account-button), .site-header.sec-theme .logo { color: inherit; }

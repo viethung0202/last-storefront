@@ -4,7 +4,8 @@ import { apiRequest, useQuery } from './lib/api'
 import { formatMoney, readStorage } from './lib/format'
 import { useRoute } from './lib/route'
 import { ShopContext, useAccount, useCart, useDiscount } from './lib/shop'
-import type { Collection, LastOrder, Product, Store } from './lib/types'
+import type { Collection, LastOrder, Product, PublishedPage, Store } from './lib/types'
+import { accentVars } from './builder/sections'
 import { CartDrawer } from './components/CartDrawer'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
@@ -81,6 +82,16 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
   const productsQuery = useQuery<Product[]>(['products', store.slug], () => apiRequest(`/stores/${store.slug}/products`), { initialData: [] })
   const collectionsQuery = useQuery<Collection[]>(['collections', store.slug], () => apiRequest(`/stores/${store.slug}/collections`), { initialData: [] })
   const account = useAccount(store.slug)
+  const homeQuery = useQuery<PublishedPage | null>(['site-page', store.slug, 'home'], () => apiRequest(`/stores/${store.slug}/site/home`), {
+    initialData: null,
+  })
+  // Theme settings accent colour on <html>, so builder sections and the themed header/footer pick it up
+  useEffect(() => {
+    const vars = accentVars(store.theme?.accent)
+    const root = document.documentElement
+    root.classList.toggle('has-accent', !!vars)
+    for (const [key, value] of Object.entries(vars ?? {})) root.style.setProperty(key, value)
+  }, [store.theme?.accent])
   const b2b = Number(account.session?.customer.b2bDiscount ?? 0)
   // B2B shopper: wholesale price everywhere (cards, cart, checkout), retail shown struck through.
   // Same rounding as OrderService.price, which re-prices on the server anyway.
@@ -133,6 +144,7 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
           localStorage.setItem('hula.lastOrder', JSON.stringify(order))
         },
         account,
+        home: { page: homeQuery.error ? null : homeQuery.data, loading: homeQuery.isLoading },
       }}
     >
       <Header route={route} />
