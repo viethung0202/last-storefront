@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useShop } from '../lib/shop'
+import { apiRequest, useQuery } from '../lib/api'
 import type { Product, Variant } from '../lib/types'
 import { Placeholder } from '../components/ProductCard'
 
@@ -29,6 +30,7 @@ export function ProductPage({ id }: { id: string }) {
 }
 
 function ProductView({ product, money, onAdd }: { product: Product; money: (a: string | number) => string; onAdd: (v: Variant, q: number) => void }) {
+  const wholesale = Boolean(useShop().account.session?.customer.b2bDiscount)
   const first = product.variants.find((v) => v.stock > 0) ?? product.variants[0]
   const [picked, setPicked] = useState<Record<string, string>>(first?.optionValues ?? {})
   const [image, setImage] = useState(0)
@@ -58,7 +60,7 @@ function ProductView({ product, money, onAdd }: { product: Product; money: (a: s
         <p className="price big">
           {variant ? money(variant.price) : '—'}
           {sale ? <s>{money(variant!.compareAtPrice!)}</s> : null}
-          {sale ? <span className="badge sale">Sale</span> : null}
+          {sale ? <span className="badge sale">{wholesale ? 'Wholesale' : 'Sale'}</span> : null}
         </p>
         {product.options.map((option) => (
           <fieldset className="option" key={option.id}>
@@ -100,8 +102,32 @@ function ProductView({ product, money, onAdd }: { product: Product; money: (a: s
           {hasStock ? 'Add to cart' : 'Sold out'}
         </button>
         {product.description ? <div className="description">{product.description}</div> : null}
+        <Specs product={product} />
         {product.tags.length > 0 ? <p className="muted">Tags: {product.tags.join(', ')}</p> : null}
       </div>
     </section>
+  )
+}
+
+type FieldDef = { key: string; name: string; type: 'TEXT' | 'NUMBER' | 'BOOLEAN' | 'DATE' }
+
+// filled product metafields, labelled by the store's definitions (Settings → Custom data)
+function Specs({ product }: { product: Product }) {
+  const { store } = useShop()
+  const fields = useQuery<FieldDef[]>(['metafields', store.slug], () => apiRequest(`/stores/${store.slug}/metafields`), { initialData: [] })
+  const values = product.metafields ?? {}
+  const rows = fields.data.filter((f) => values[f.key] !== undefined && values[f.key] !== '')
+  if (rows.length === 0) return null
+  const show = (f: FieldDef, v: string | number | boolean) =>
+    f.type === 'BOOLEAN' ? (v ? 'Yes' : 'No') : f.type === 'DATE' ? new Date(`${v}T00:00:00`).toLocaleDateString() : String(v)
+  return (
+    <dl className="product-specs">
+      {rows.map((f) => (
+        <div key={f.key}>
+          <dt>{f.name}</dt>
+          <dd>{show(f, values[f.key])}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }

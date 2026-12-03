@@ -15,12 +15,13 @@ const COMPARE: Record<Sort, (a: Product, b: Product) => number> = {
 
 // slug "all" = whole catalog. Filtering and sorting are client-side (the API returns every product).
 export function CollectionPage({ slug }: { slug: string }) {
-  const { products, collections } = useShop()
+  const { products, collections, productsLoading, collectionsLoading } = useShop()
   const [sort, setSort] = useState<Sort>('newest')
   const [tag, setTag] = useState('')
   const [category, setCategory] = useState('')
   const [inStock, setInStock] = useState(false)
   const collection = slug === 'all' ? null : collections.find((c) => c.slug === slug)
+  if (slug !== 'all' && !collection && collectionsLoading) return <p className="muted center">Loading...</p>
   if (slug !== 'all' && !collection) {
     return (
       <section className="section">
@@ -85,13 +86,13 @@ export function CollectionPage({ slug }: { slug: string }) {
           </label>
         </div>
       </div>
-      <p className="muted">{shown.length} products</p>
+      <p className="muted">{productsLoading && products.length === 0 ? 'Loading...' : `${shown.length} ${shown.length === 1 ? 'product' : 'products'}`}</p>
       <div className="grid">
         {shown.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}
       </div>
-      {shown.length === 0 ? <p className="muted">No products match.</p> : null}
+      {shown.length === 0 && !productsLoading ? <p className="muted">No products match.</p> : null}
     </section>
   )
 }

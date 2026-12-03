@@ -7,8 +7,9 @@ export type Route =
   | { name: 'checkout' }
   | { name: 'cart' }
   | { name: 'page'; slug: string }
+  | { name: 'account' }
 
-// #/ , #/collections/:slug|all , #/products/:id , #/checkout , #/cart (opens the drawer), #/pages/:slug
+// #/ , #/collections/:slug|all , #/products/:id , #/checkout , #/cart (opens the drawer), #/pages/:slug , #/account
 function parse(): Route {
   const [a, b] = location.hash.replace(/^#\/?/, '').split('/')
   if (a === 'collections') return { name: 'collection', slug: b || 'all' }
@@ -16,6 +17,7 @@ function parse(): Route {
   if (a === 'checkout') return { name: 'checkout' }
   if (a === 'cart') return { name: 'cart' }
   if (a === 'pages' && b) return { name: 'page', slug: b }
+  if (a === 'account') return { name: 'account' }
   return { name: 'home' }
 }
 

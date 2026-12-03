@@ -195,3 +195,21 @@ label { display: grid; gap: 6px; font-size: 0.9rem; }
   .site-header nav { order: 3; flex-basis: 100%; }
   .site-footer { grid-template-columns: 1fr; }
 }
+
+/* customer account */
+.account-auth { max-width: 420px; margin: 48px auto; display: grid; gap: 12px; }
+.account { max-width: 760px; margin: 40px auto; display: grid; gap: 16px; }
+.account-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.account-orders { display: grid; gap: 12px; }
+.account-order { display: flex; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid var(--line); }
+.account-order p { margin: 6px 0 0; }
+.account-order-side { display: grid; gap: 6px; justify-items: end; align-content: start; white-space: nowrap; }
+.status-pill { font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; background: var(--soft); }
+.account-button { display: inline-flex; padding: 6px; color: var(--ink); }
+.header-actions { display: flex; align-items: center; gap: 4px; }
+
+.product-specs { display: grid; gap: 0; margin: 18px 0; border-top: 1px solid var(--line, #e5e5e5); }
+.product-specs div { display: grid; grid-template-columns: minmax(110px, 40%) 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line, #e5e5e5); }
+.product-specs dt { color: var(--muted, #6b6b6b); }
+.product-specs dd { margin: 0; }
+.account-b2b { display: inline-block; margin: 6px 0 0; padding: 4px 10px; border-radius: 999px; background: #eef6ee; color: #1f5f2c; font-size: 0.9rem; }

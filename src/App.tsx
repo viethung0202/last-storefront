@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { apiRequest, useQuery } from './lib/api'
 import { formatMoney, readStorage } from './lib/format'
 import { useRoute } from './lib/route'
-import { ShopContext, useCart, useDiscount } from './lib/shop'
+import { ShopContext, useAccount, useCart, useDiscount } from './lib/shop'
 import type { Collection, LastOrder, Product, Store } from './lib/types'
 import { CartDrawer } from './components/CartDrawer'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
+import { AccountPage } from './pages/AccountPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { CollectionPage } from './pages/CollectionPage'
 import { BuilderPage } from './pages/BuilderPage'
@@ -79,7 +80,23 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
 
   const productsQuery = useQuery<Product[]>(['products', store.slug], () => apiRequest(`/stores/${store.slug}/products`), { initialData: [] })
   const collectionsQuery = useQuery<Collection[]>(['collections', store.slug], () => apiRequest(`/stores/${store.slug}/collections`), { initialData: [] })
-  const products = productsQuery.data.filter((p) => p.status === 'ACTIVE' && p.variants.length > 0)
+  const account = useAccount(store.slug)
+  const b2b = Number(account.session?.customer.b2bDiscount ?? 0)
+  // B2B shopper: wholesale price everywhere (cards, cart, checkout), retail shown struck through.
+  // Same rounding as OrderService.price, which re-prices on the server anyway.
+  const products = useMemo(() => {
+    const active = productsQuery.data.filter((p) => p.status === 'ACTIVE' && p.variants.length > 0)
+    if (!b2b) return active
+    const factor = 1 - b2b / 100
+    return active.map((p) => ({
+      ...p,
+      variants: p.variants.map((v) => ({
+        ...v,
+        price: (Math.round(Number(v.price) * factor * 100) / 100).toFixed(2),
+        compareAtPrice: v.compareAtPrice && Number(v.compareAtPrice) > Number(v.price) ? v.compareAtPrice : v.price,
+      })),
+    }))
+  }, [productsQuery.data, b2b])
 
   const cart = useCart(store.slug, products)
   const discount = useDiscount(store.slug, cart.subtotal)
@@ -94,6 +111,7 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
   useEffect(() => {
     if (route.name === 'home' || route.name === 'checkout') document.title = store.name
     else if (route.name === 'collection') document.title = `Catalog – ${store.name}`
+    else if (route.name === 'account') document.title = `Account – ${store.name}`
   }, [route, store.name])
 
   return (
@@ -102,6 +120,7 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
         store,
         products,
         productsLoading: productsQuery.isLoading,
+        collectionsLoading: collectionsQuery.isLoading,
         collections: collectionsQuery.data,
         money: (amount) => formatMoney(amount, store.currency),
         cart,
@@ -113,6 +132,7 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
           setLastOrderState(order)
           localStorage.setItem('hula.lastOrder', JSON.stringify(order))
         },
+        account,
       }}
     >
       <Header route={route} />
@@ -121,6 +141,7 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
         {route.name === 'collection' ? <CollectionPage slug={route.slug} /> : null}
         {route.name === 'product' ? <ProductPage id={route.id} /> : null}
         {route.name === 'checkout' ? <CheckoutPage /> : null}
+        {route.name === 'account' ? <AccountPage /> : null}
         {route.name === 'home' || route.name === 'cart' ? (
           <>
             <LastOrderPanel />

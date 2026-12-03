@@ -1,29 +1,22 @@
 # Hula Storefront
 
-Public storefront frontend for Hula merchant stores.
+Public storefront for Hula stores. Vite + React 19 + TypeScript. The store is resolved from the hostname
+(`<slug>.localhost:5175` in development, a subdomain or custom domain in production).
 
-## Stack
-
-- Vite
-- React
-- TypeScript
-- Tailwind CSS v4
-- shadcn/Base UI
-
-## Environment
-
-Copy `.env.example` to `.env` if you need to override the backend URL.
-
-```env
-VITE_API_URL="http://localhost:3000"
-```
-
-## Commands
+## Run
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://<store-slug>.localhost:5175 (VITE_API_URL in .env, default http://localhost:3000)
 npm run build
 ```
 
-The app is still at scaffold stage. Store product listing, product detail, cart, and guest checkout are the next features to build.
+## Features
+
+- Home page from the page builder (published version), or a default home page
+- Catalog and collections with filters/sort, product page with variants and **metafield specs**
+- Cart drawer, discount codes, checkout (COD or VNPAY, flat or GHN shipping)
+- **Customer accounts** (`#/account`): register, sign in, order history; checkout prefills the account
+- **B2B**: a signed-in wholesale customer sees wholesale prices everywhere (retail struck through); the server re-prices at checkout
+
+`src/builder/sections.tsx` and `sections.css` are identical copies of the admin's: change both.

@@ -26,6 +26,7 @@ export type Product = {
   images: Array<{ id: string; url: string; alt: string | null }>
   options: Array<{ id: string; name: string; values: Array<{ id: string; value: string }> }>
   variants: Variant[]
+  metafields?: Record<string, string | number | boolean>
 }
 
 export type PaymentMethod = 'COD' | 'VNPAY'

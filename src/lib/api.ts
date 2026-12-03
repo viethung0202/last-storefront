@@ -27,8 +27,9 @@ export function useQuery<T>(
 ) {
   const [data, setData] = useState<T>(options.initialData)
   const [error, setError] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
   const enabled = options.enabled ?? true
+  // true before the first fetch too, so pages show "Loading..." instead of "0 products" / "Open a store"
+  const [isLoading, setIsLoading] = useState(enabled)
 
   async function refetch() {
     if (!enabled) {

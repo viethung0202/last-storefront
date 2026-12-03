@@ -92,10 +92,45 @@ export function useDiscount(slug: string, subtotal: number) {
   }
 }
 
+export type AccountSession = {
+  token: string
+  customer: { id: string; email: string; name: string; companyName?: string | null; b2bDiscount?: string | null }
+}
+
+// Signed-in shopper for this store (token from /stores/:slug/account/login|register), kept per store.
+export function useAccount(slug: string) {
+  const key = `hula.account.${slug}`
+  const [session, setSession] = useState<AccountSession | null>(() => readStorage(key))
+  // the merchant may change wholesale terms after sign-in: refresh the customer once per visit
+  const token = session?.token
+  useEffect(() => {
+    if (!token) return
+    apiRequest<{ customer: AccountSession['customer'] }>(`/stores/${slug}/account`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(({ customer }) => {
+        const next = { token, customer }
+        setSession(next)
+        localStorage.setItem(key, JSON.stringify(next))
+      })
+      .catch(() => undefined) // AccountPage signs out on a rejected token
+  }, [slug, key, token])
+  return {
+    session,
+    signIn(next: AccountSession) {
+      setSession(next)
+      localStorage.setItem(key, JSON.stringify(next))
+    },
+    signOut() {
+      setSession(null)
+      localStorage.removeItem(key)
+    },
+  }
+}
+
 export type Shop = {
   store: Store
   products: Product[] // ACTIVE only
   productsLoading: boolean
+  collectionsLoading: boolean
   collections: Collection[]
   money: (amount: number | string) => string
   cart: ReturnType<typeof useCart>
@@ -104,6 +139,7 @@ export type Shop = {
   refetchProducts: () => void
   lastOrder: LastOrder | null
   setLastOrder: (order: LastOrder) => void
+  account: ReturnType<typeof useAccount>
 }
 
 export const ShopContext = createContext<Shop>(null as unknown as Shop)

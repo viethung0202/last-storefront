@@ -8,8 +8,10 @@ import { DiscountBox } from '../components/CartDrawer'
 type Place = { id: number; name: string }
 
 export function CheckoutPage() {
-  const { store, cart, discount, money, setLastOrder, refetchProducts } = useShop()
-  const [form, setForm] = useState({ guestName: '', guestEmail: '', shippingPhone: '', shippingAddress: '', provinceId: '', wardId: '', paymentMethod: 'COD' as PaymentMethod })
+  const { store, cart, discount, money, setLastOrder, refetchProducts, account } = useShop()
+  const me = account.session?.customer
+  // signed in: prefill, and keep the email fixed so the order lands in the account's history
+  const [form, setForm] = useState({ guestName: me?.name ?? '', guestEmail: me?.email ?? '', shippingPhone: '', shippingAddress: '', provinceId: '', wardId: '', paymentMethod: 'COD' as PaymentMethod })
   const [error, setError] = useState('')
   const base = `/stores/${store.slug}/shipping`
   const items = cart.lines.map((l) => ({ variantId: l.variant.id, quantity: l.quantity }))
@@ -51,6 +53,8 @@ export function CheckoutPage() {
     (input) =>
       apiRequest(`/stores/${store.slug}/orders`, {
         method: 'POST',
+        // signed in: the order joins the account, and a B2B account gets its wholesale price
+        headers: account.session ? { Authorization: `Bearer ${account.session.token}` } : {},
         body: JSON.stringify({
           guestName: input.guestName,
           guestEmail: input.guestEmail,
@@ -75,7 +79,10 @@ export function CheckoutPage() {
         refetchProducts() // stock changed
         setPlaced(order)
       },
-      onError: setError,
+      onError: (message) => {
+        setError(message)
+        if (message.includes('Sign in again')) account.signOut() // stale token: retry as a guest
+      },
     },
   )
 
@@ -151,7 +158,7 @@ export function CheckoutPage() {
         </label>
         <label>
           Email
-          <input required type="email" value={form.guestEmail} onChange={(e) => setForm({ ...form, guestEmail: e.target.value })} autoComplete="email" />
+          <input required type="email" value={form.guestEmail} readOnly={Boolean(me)} onChange={(e) => setForm({ ...form, guestEmail: e.target.value })} autoComplete="email" />
         </label>
         <h2>Delivery</h2>
         <label>
