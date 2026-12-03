@@ -124,6 +124,8 @@ label { display: grid; gap: 6px; font-size: 0.9rem; }
 .chip { border: 1px solid var(--line); background: #fff; padding: 6px 14px; border-radius: 999px; font: inherit; cursor: pointer; }
 .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
 .sort { display: flex; align-items: center; gap: 8px; }
+.filters { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.sort input[type="checkbox"] { width: auto; }
 
 /* product page */
 .product { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: start; }

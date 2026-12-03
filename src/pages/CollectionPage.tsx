@@ -2,14 +2,24 @@ import { useState } from 'react'
 import { minPrice } from '../lib/format'
 import { useShop } from '../lib/shop'
 import { ProductCard } from '../components/ProductCard'
+import type { Product } from '../lib/types'
 
-type Sort = 'newest' | 'price-asc' | 'price-desc'
+type Sort = 'newest' | 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc'
+const COMPARE: Record<Sort, (a: Product, b: Product) => number> = {
+  newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
+  'name-asc': (a, b) => a.name.localeCompare(b.name, 'vi'),
+  'name-desc': (a, b) => b.name.localeCompare(a.name, 'vi'),
+  'price-asc': (a, b) => minPrice(a) - minPrice(b),
+  'price-desc': (a, b) => minPrice(b) - minPrice(a),
+}
 
 // slug "all" = whole catalog. Filtering and sorting are client-side (the API returns every product).
 export function CollectionPage({ slug }: { slug: string }) {
   const { products, collections } = useShop()
   const [sort, setSort] = useState<Sort>('newest')
   const [tag, setTag] = useState('')
+  const [category, setCategory] = useState('')
+  const [inStock, setInStock] = useState(false)
   const collection = slug === 'all' ? null : collections.find((c) => c.slug === slug)
   if (slug !== 'all' && !collection) {
     return (
@@ -22,11 +32,13 @@ export function CollectionPage({ slug }: { slug: string }) {
 
   const inCollection = products.filter((p) => !collection || p.collections.some((x) => x.collection.id === collection.id))
   const tags = [...new Set(inCollection.flatMap((p) => p.tags))].sort()
+  // only categories present in this collection, so no option leads to an empty grid
+  const categories = [...new Map(inCollection.flatMap((p) => (p.category ? [[p.category.slug, p.category.name] as const] : []))).entries()]
   const shown = inCollection
     .filter((p) => !tag || p.tags.includes(tag))
-    .sort((a, b) =>
-      sort === 'price-asc' ? minPrice(a) - minPrice(b) : sort === 'price-desc' ? minPrice(b) - minPrice(a) : b.createdAt.localeCompare(a.createdAt),
-    )
+    .filter((p) => !category || p.category?.slug === category)
+    .filter((p) => !inStock || p.variants.some((v) => v.stock > 0))
+    .sort(COMPARE[sort])
 
   return (
     <section className="section">
@@ -46,14 +58,32 @@ export function CollectionPage({ slug }: { slug: string }) {
         ) : (
           <span />
         )}
-        <label className="sort">
-          Sort by
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value="newest">Newest</option>
-            <option value="price-asc">Price, low to high</option>
-            <option value="price-desc">Price, high to low</option>
-          </select>
-        </label>
+        <div className="filters">
+          {categories.length > 1 ? (
+            <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category">
+              <option value="">All categories</option>
+              {categories.map(([slug, name]) => (
+                <option key={slug} value={slug}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          ) : null}
+          <label className="sort">
+            <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />
+            In stock only
+          </label>
+          <label className="sort">
+            Sort by
+            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+              <option value="newest">Newest</option>
+              <option value="name-asc">Alphabetically, A–Z</option>
+              <option value="name-desc">Alphabetically, Z–A</option>
+              <option value="price-asc">Price, low to high</option>
+              <option value="price-desc">Price, high to low</option>
+            </select>
+          </label>
+        </div>
       </div>
       <p className="muted">{shown.length} products</p>
       <div className="grid">
