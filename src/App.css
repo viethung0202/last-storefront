@@ -226,3 +226,4 @@ label { display: grid; gap: 6px; font-size: 0.9rem; }
 .google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .divider { display: flex; align-items: center; gap: 12px; color: #888; font-size: 0.9rem; }
 .divider::before, .divider::after { content: ''; flex: 1; border-top: 1px solid #ddd; }
+.product-specs .spec-image { max-width: 160px; border-radius: 6px; }

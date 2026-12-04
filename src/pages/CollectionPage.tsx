@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { minPrice } from '../lib/format'
 import { useShop } from '../lib/shop'
 import { ProductCard } from '../components/ProductCard'
+import { Specs } from '../components/Specs'
+import { BuilderPage } from './BuilderPage'
 import type { Product } from '../lib/types'
 import { t } from '../lib/i18n'
 
@@ -42,9 +44,10 @@ export function CollectionPage({ slug }: { slug: string }) {
     .filter((p) => !inStock || p.variants.some((v) => v.stock > 0))
     .sort(COMPARE[sort])
 
-  return (
+  const view = (specs: boolean) => (
     <section className="section">
       <h1>{collection?.name ?? t('Catalog')}</h1>
+      {specs && collection ? <Specs owner="COLLECTION" values={collection.metafields} /> : null}
       <div className="toolbar">
         {tags.length > 0 ? (
           <div className="chips" role="group" aria-label={t('Filter by tag')}>
@@ -96,4 +99,6 @@ export function CollectionPage({ slug }: { slug: string }) {
       {shown.length === 0 && !productsLoading ? <p className="muted">{t('No products match.')}</p> : null}
     </section>
   )
+  // a published "collection" page = the store's own collection template
+  return <BuilderPage slug="collection" current={{ collection: collection ?? undefined }} main={view(false)} fallback={view(true)} />
 }

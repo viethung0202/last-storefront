@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useShop } from '../lib/shop'
-import { apiRequest, useQuery } from '../lib/api'
 import type { Product, Variant } from '../lib/types'
 import { Placeholder } from '../components/ProductCard'
-import { locale, t } from '../lib/i18n'
+import { Specs } from '../components/Specs'
+import { BuilderPage } from './BuilderPage'
+import { t } from '../lib/i18n'
 
 const matches = (v: Variant, picked: Record<string, string>) => Object.entries(picked).every(([k, val]) => v.optionValues[k] === val)
 
@@ -27,10 +28,12 @@ export function ProductPage({ id }: { id: string }) {
     )
   }
   // key resets picked options/image when navigating between products
-  return <ProductView key={product.id} product={product} money={money} onAdd={(v, q) => { cart.add(v, q); openCart() }} />
+  const view = (specs: boolean) => <ProductView key={product.id} product={product} money={money} specs={specs} onAdd={(v, q) => { cart.add(v, q); openCart() }} />
+  // a published "product" page = the store's own product template; metafields go where its blocks put them
+  return <BuilderPage slug="product" current={{ product }} main={view(false)} fallback={view(true)} />
 }
 
-function ProductView({ product, money, onAdd }: { product: Product; money: (a: string | number) => string; onAdd: (v: Variant, q: number) => void }) {
+function ProductView({ product, money, specs, onAdd }: { product: Product; money: (a: string | number) => string; specs: boolean; onAdd: (v: Variant, q: number) => void }) {
   const wholesale = Boolean(useShop().account.session?.customer.b2bDiscount)
   const first = product.variants.find((v) => v.stock > 0) ?? product.variants[0]
   const [picked, setPicked] = useState<Record<string, string>>(first?.optionValues ?? {})
@@ -103,32 +106,9 @@ function ProductView({ product, money, onAdd }: { product: Product; money: (a: s
           {hasStock ? t('Add to cart') : t('Sold out')}
         </button>
         {product.description ? <div className="description">{product.description}</div> : null}
-        <Specs product={product} />
+        {specs ? <Specs owner="PRODUCT" values={product.metafields} /> : null}
         {product.tags.length > 0 ? <p className="muted">{t('Tags')}: {product.tags.join(', ')}</p> : null}
       </div>
     </section>
-  )
-}
-
-type FieldDef = { key: string; name: string; type: 'TEXT' | 'NUMBER' | 'BOOLEAN' | 'DATE' }
-
-// filled product metafields, labelled by the store's definitions (Settings → Custom data)
-function Specs({ product }: { product: Product }) {
-  const { store } = useShop()
-  const fields = useQuery<FieldDef[]>(['metafields', store.slug], () => apiRequest(`/stores/${store.slug}/metafields`), { initialData: [] })
-  const values = product.metafields ?? {}
-  const rows = fields.data.filter((f) => values[f.key] !== undefined && values[f.key] !== '')
-  if (rows.length === 0) return null
-  const show = (f: FieldDef, v: string | number | boolean) =>
-    f.type === 'BOOLEAN' ? (v ? t('Yes') : t('No')) : f.type === 'DATE' ? new Date(`${v}T00:00:00`).toLocaleDateString(locale()) : String(v)
-  return (
-    <dl className="product-specs">
-      {rows.map((f) => (
-        <div key={f.key}>
-          <dt>{f.name}</dt>
-          <dd>{show(f, values[f.key])}</dd>
-        </div>
-      ))}
-    </dl>
   )
 }

@@ -14,7 +14,7 @@ export type Store = { id: string; slug: string; name: string; currency: string; 
 
 export type PublishedPage = { slug: string; title: string; version: number; data: PageData }
 
-export type Collection = { id: string; name: string; slug: string }
+export type Collection = { id: string; name: string; slug: string; metafields?: Record<string, string | number | boolean> }
 
 export type Variant = {
   id: string
