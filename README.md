@@ -21,6 +21,7 @@ npm run build
 - **App blocks**: blocks of installed third-party apps render as sandboxed iframes (no `allow-same-origin`); settings go in the query string, the app resizes itself with `postMessage({ type: 'hula:resize', height })`
 - **Vietnamese / English**: `lib/i18n.ts` `t('English text')` with `lib/vi.ts`; the store picks the language in Theme settings (`store.theme.language`, default Vietnamese). Shopper-facing backend errors are translated too
 - **Account security**: forgot password (`#/account/reset/:token`), email confirmation (`#/account/verify/:token`, unlocks guest orders placed before registering), resend link; login lockout messages from the API
+- **Sign in with Google**: "Tiếp tục với Google" button (only when the API reports `google/enabled`); the API callback returns to `#/account/google/:code`, exchanged for a session
 - **B2B**: a signed-in wholesale customer sees wholesale prices everywhere (retail struck through); the server re-prices at checkout
 
 Nested blocks (a `slot` field such as `Columns.items`) are rendered by `renderPage`, which turns the child list into a component like Puck does.

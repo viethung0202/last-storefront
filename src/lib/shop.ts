@@ -107,13 +107,18 @@ export function useAccount(slug: string) {
   const token = session?.token
   useEffect(() => {
     if (!token) return
+    let stale = false // signed out (or in again) before the refresh came back: don't restore the old session
     apiRequest<{ customer: AccountSession['customer'] }>(`/stores/${slug}/account`, { headers: { Authorization: `Bearer ${token}` } })
       .then(({ customer }) => {
+        if (stale) return
         const next = { token, customer }
         setSession(next)
         localStorage.setItem(key, JSON.stringify(next))
       })
       .catch(() => undefined) // AccountPage signs out on a rejected token
+    return () => {
+      stale = true
+    }
   }, [slug, key, token])
   return {
     session,

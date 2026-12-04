@@ -195,4 +195,10 @@ export const vi: Record<string, string> = {
   'Confirmation email sent.': 'Đã gửi email xác nhận.',
   'Too many attempts. Try again later.': 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.',
   'This link is invalid or has expired': 'Link không hợp lệ hoặc đã hết hạn',
+  'Continue with Google': 'Tiếp tục với Google',
+  or: 'hoặc',
+  'Sign in with Google': 'Đăng nhập bằng Google',
+  'Google sign-in failed. Try again.': 'Đăng nhập Google không thành công. Vui lòng thử lại.',
+  'Back to sign in': 'Quay lại đăng nhập',
+  'Google sign-in is not configured': 'Cửa hàng chưa bật đăng nhập Google',
 }

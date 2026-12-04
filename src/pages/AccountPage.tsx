@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { apiRequest, useQuery } from '../lib/api'
+import { API_URL, apiRequest, useQuery } from '../lib/api'
 import { useShop } from '../lib/shop'
 import type { AccountSession } from '../lib/shop'
 import { locale, t } from '../lib/i18n'
@@ -14,10 +14,11 @@ type AccountOrder = {
 }
 
 // #/account: sign in / create account, then the shopper's orders (Shopify-style customer account)
-export function AccountPage({ action, token }: { action?: 'reset' | 'verify'; token?: string }) {
+export function AccountPage({ action, token }: { action?: 'reset' | 'verify' | 'google'; token?: string }) {
   const { account } = useShop()
   if (action === 'reset' && token) return <ResetPassword token={token} />
   if (action === 'verify' && token) return <VerifyEmail token={token} />
+  if (action === 'google' && token) return <GoogleReturn code={token} />
   return account.session ? <Orders /> : <SignIn />
 }
 
@@ -56,6 +57,31 @@ function ResetPassword({ token }: { token: string }) {
   )
 }
 
+// back from Google (google.controller.ts): trade the short-lived code for a session
+function GoogleReturn({ code }: { code: string }) {
+  const { store, account } = useShop()
+  const [error, setError] = useState(code === 'error' ? t('Google sign-in failed. Try again.') : '')
+  useEffect(() => {
+    if (code === 'error') return
+    apiRequest<AccountSession>(`/stores/${store.slug}/account/google/exchange`, { method: 'POST', body: JSON.stringify({ code }) }).then(
+      (session) => {
+        account.signIn(session)
+        location.replace('#/account') // drop the code from the address bar and history
+      },
+      (e: Error) => setError(e.message),
+    )
+  }, [store.slug, code])
+  return (
+    <section className="account-auth">
+      <h1>{t('Sign in with Google')}</h1>
+      {error ? <p className="error">{error}</p> : <p className="muted">{t('Please wait...')}</p>}
+      <a className="btn secondary" href="#/account">
+        {t('Back to sign in')}
+      </a>
+    </section>
+  )
+}
+
 // from the verification email
 function VerifyEmail({ token }: { token: string }) {
   const { store } = useShop()
@@ -86,6 +112,9 @@ function SignIn() {
   const { store, account } = useShop()
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login')
   const [sent, setSent] = useState(false)
+  const google = useQuery<{ enabled: boolean }>(['google', store.slug], () => apiRequest(`/stores/${store.slug}/account/google/enabled`), {
+    initialData: { enabled: false },
+  })
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -122,6 +151,20 @@ function SignIn() {
             ? t('Enter your email and we will send you a link to choose a new password.')
             : t('Your account at {store}. Orders you place from now on show up here.', { store: store.name })}
       </p>
+      {google.data.enabled && mode !== 'forgot' ? (
+        <>
+          <a className="btn secondary wide google-btn" href={`${API_URL}/stores/${store.slug}/account/google/start`}>
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z" />
+              <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z" />
+              <path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z" />
+              <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-10l-7.8 6C6.6 42.6 14.6 48 24 48z" />
+            </svg>
+            {t('Continue with Google')}
+          </a>
+          <p className="divider">{t('or')}</p>
+        </>
+      ) : null}
       {sent ? <p className="notice">{t('If this email has an account here, a reset link is on its way. Check your inbox.')}</p> : null}
       <form className="checkout-form" onSubmit={submit}>
         {mode === 'register' ? (

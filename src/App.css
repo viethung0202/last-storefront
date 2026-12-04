@@ -223,3 +223,6 @@ label { display: grid; gap: 6px; font-size: 0.9rem; }
 .site-footer.sec-theme a, .site-footer.sec-theme p, .site-footer.sec-theme .footer-note { color: var(--sec-muted); }
 .site-header.sec-theme :is(.cart-button, .account-button), .site-header.sec-theme .logo { color: inherit; }
 .notice { margin: 12px 0; padding: 10px 14px; border-radius: 8px; background: #fff7e0; color: #6b4e00; }
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.divider { display: flex; align-items: center; gap: 12px; color: #888; font-size: 0.9rem; }
+.divider::before, .divider::after { content: ''; flex: 1; border-top: 1px solid #ddd; }
