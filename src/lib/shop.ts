@@ -3,6 +3,7 @@ import { apiRequest } from './api'
 import { readStorage, variantLabel } from './format'
 import type { Collection, LastOrder, Product, PublishedPage, Store, Variant } from './types'
 import type { InstalledApp } from '../builder/sections'
+import { t } from './i18n'
 
 export type CartLine = { variant: Variant; product: Product; quantity: number; label: string }
 
@@ -82,7 +83,7 @@ export function useDiscount(slug: string, subtotal: number) {
         setCode(d.code)
         setAmount(Number(d.amount))
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Invalid code')
+        setError(e instanceof Error ? e.message : t('Invalid discount code'))
       }
     },
     clear() {

@@ -1,4 +1,5 @@
 import type { Product } from './types'
+import { locale } from './i18n'
 
 export function readStorage<T>(key: string): T | null {
   try {
@@ -10,7 +11,7 @@ export function readStorage<T>(key: string): T | null {
 }
 
 export function formatMoney(amount: number | string, currency = 'VND') {
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(locale(), {
     style: 'currency',
     currency,
     // VND defaults to 0 decimals; keep stored cents visible instead of rounding them away

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { lookClass } from '../builder/sections'
 import { useShop } from '../lib/shop'
+import { t } from '../lib/i18n'
 
 // Header/footer colours: Theme settings palette, else the published home page's palette and font
 export function useThemeLook() {
@@ -25,11 +26,11 @@ export function Footer({ onChangeStore }: { onChangeStore?: () => void }) {
     <footer className={`site-footer sec-theme ${look}`} style={{ '--footer-cols': 1 + (contact ? 1 : 0) + (socials.length ? 1 : 0) } as CSSProperties}>
       <div>
         <strong>{store.name}</strong>
-        <p>{info.about ?? 'Thanks for visiting. Browse the catalog and check out as a guest, no account needed.'}</p>
+        <p>{info.about ?? t('Thanks for visiting. Browse the catalog and check out as a guest, no account needed.')}</p>
       </div>
       <div>
-        <strong>Shop</strong>
-        <a href="#/collections/all">Catalog</a>
+        <strong>{t('Shop')}</strong>
+        <a href="#/collections/all">{t('Catalog')}</a>
         {collections.map((c) => (
           <a key={c.id} href={`#/collections/${c.slug}`}>
             {c.name}
@@ -38,7 +39,7 @@ export function Footer({ onChangeStore }: { onChangeStore?: () => void }) {
       </div>
       {contact ? (
         <div>
-          <strong>Contact</strong>
+          <strong>{t('Contact')}</strong>
           {info.phone ? <a href={`tel:${info.phone.replace(/[^\d+]/g, '')}`}>{info.phone}</a> : null}
           {info.email ? <a href={`mailto:${info.email}`}>{info.email}</a> : null}
           {info.address ? <p>{info.address}</p> : null}
@@ -46,7 +47,7 @@ export function Footer({ onChangeStore }: { onChangeStore?: () => void }) {
       ) : null}
       {socials.length ? (
         <div>
-          <strong>Follow us</strong>
+          <strong>{t('Follow us')}</strong>
           {socials.map(([key, label]) => (
             <a key={key} href={info[key]} target="_blank" rel="noopener noreferrer">
               {label}
@@ -55,10 +56,10 @@ export function Footer({ onChangeStore }: { onChangeStore?: () => void }) {
         </div>
       ) : null}
       <div className="footer-note">
-        &copy; {new Date().getFullYear()} {store.name}. Powered by Hula.
+        &copy; {new Date().getFullYear()} {store.name}. {t('Powered by Hula.')}
         {onChangeStore ? (
           <button type="button" className="link" onClick={onChangeStore}>
-            Change store
+            {t('Change store')}
           </button>
         ) : null}
       </div>

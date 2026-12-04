@@ -4,6 +4,7 @@ import { apiRequest, useMutation, useQuery } from '../lib/api'
 import { useShop } from '../lib/shop'
 import type { Order, PaymentMethod } from '../lib/types'
 import { DiscountBox } from '../components/CartDrawer'
+import { t } from '../lib/i18n'
 
 type Place = { id: number; name: string }
 
@@ -38,7 +39,7 @@ export function CheckoutPage() {
   // a quote only counts for the ward and cart it was asked for
   const ghnFee = quote.data && quote.data.key === form.wardId + JSON.stringify(items) ? quote.data.fee : null
   const shippingFee = ghn ? (ghnFee ?? 0) : Number(shipping.data.flatFee)
-  const feeLabel = ghn && ghnFee === null ? (form.wardId ? (quote.error || 'Calculating...') : 'Choose your ward') : shippingFee > 0 ? money(shippingFee) : 'Free'
+  const feeLabel = ghn && ghnFee === null ? (form.wardId ? (quote.error || t('Calculating...')) : t('Choose your ward')) : shippingFee > 0 ? money(shippingFee) : t('Free')
   const [placed, setPlaced] = useState<Order | null>(null)
 
   const methods = useQuery<Record<PaymentMethod, boolean>>(
@@ -81,7 +82,7 @@ export function CheckoutPage() {
       },
       onError: (message) => {
         setError(message)
-        if (message.includes('Sign in again')) account.signOut() // stale token: retry as a guest
+        if (message === t('Your session expired. Sign in again.')) account.signOut() // stale token: retry as a guest
       },
     },
   )
@@ -89,8 +90,8 @@ export function CheckoutPage() {
   if (placed) {
     return (
       <section className="section narrow">
-        <h1>Thank you!</h1>
-        <p>Order #{placed.id.slice(-6)} was placed. We'll send updates to {form.guestEmail}.</p>
+        <h1>{t('Thank you!')}</h1>
+        <p>{t('Order #{id} was placed. We will send updates to {email}.', { id: placed.id.slice(-6), email: form.guestEmail })}</p>
         <div className="summary">
           {placed.items.map((i) => (
             <p className="total-line" key={i.id}>
@@ -101,30 +102,30 @@ export function CheckoutPage() {
             </p>
           ))}
           <p className="total-line">
-            <span>Subtotal</span>
+            <span>{t('Subtotal')}</span>
             <span>{money(placed.subtotal)}</span>
           </p>
           {Number(placed.discountAmount) > 0 ? (
             <p className="total-line">
-              <span>Discount {placed.discountCode}</span>
+              <span>{t('Discount')} {placed.discountCode}</span>
               <span>-{money(placed.discountAmount)}</span>
             </p>
           ) : null}
           <p className="total-line">
-            <span>Shipping</span>
-            <span>{Number(placed.shippingFee) > 0 ? money(placed.shippingFee) : 'Free'}</span>
+            <span>{t('Shipping')}</span>
+            <span>{Number(placed.shippingFee) > 0 ? money(placed.shippingFee) : t('Free')}</span>
           </p>
           <p className="total-line grand">
-            <span>Total</span>
+            <span>{t('Total')}</span>
             <span>{money(placed.total)}</span>
           </p>
           <p className="muted">
-            Payment: {placed.payments[0]?.method} {placed.payments[0]?.status}
+            {t('Payment')}: {placed.payments[0] ? `${t(`${placed.payments[0].method}|method`)} ${t(`${placed.payments[0].status}|payment`)}` : ''}
           </p>
-          <p className="muted">Ship to: {placed.shippingAddress}</p>
+          <p className="muted">{t('Ship to')}: {placed.shippingAddress}</p>
         </div>
         <a className="btn" href="#/collections/all">
-          Continue shopping
+          {t('Continue shopping')}
         </a>
       </section>
     )
@@ -133,9 +134,9 @@ export function CheckoutPage() {
   if (cart.lines.length === 0) {
     return (
       <section className="section narrow">
-        <h1>Your cart is empty</h1>
+        <h1>{t('Your cart is empty')}</h1>
         <a className="btn" href="#/collections/all">
-          Continue shopping
+          {t('Continue shopping')}
         </a>
       </section>
     )
@@ -150,27 +151,27 @@ export function CheckoutPage() {
   return (
     <section className="section checkout">
       <form onSubmit={submit} className="checkout-form">
-        <h1>Checkout</h1>
-        <h2>Contact</h2>
+        <h1>{t('Checkout')}</h1>
+        <h2>{t('Contact')}</h2>
         <label>
-          Full name
+          {t('Full name')}
           <input required value={form.guestName} onChange={(e) => setForm({ ...form, guestName: e.target.value })} autoComplete="name" />
         </label>
         <label>
           Email
           <input required type="email" value={form.guestEmail} readOnly={Boolean(me)} onChange={(e) => setForm({ ...form, guestEmail: e.target.value })} autoComplete="email" />
         </label>
-        <h2>Delivery</h2>
+        <h2>{t('Delivery')}</h2>
         <label>
-          Phone
+          {t('Phone')}
           <input required type="tel" value={form.shippingPhone} onChange={(e) => setForm({ ...form, shippingPhone: e.target.value })} autoComplete="tel" />
         </label>
         {ghn ? (
           <>
             <label>
-              Province / city
+              {t('Province / city')}
               <select required value={form.provinceId} onChange={(e) => setForm({ ...form, provinceId: e.target.value, wardId: '' })}>
-                <option value="">{provinces.isLoading ? 'Loading...' : 'Choose...'}</option>
+                <option value="">{provinces.isLoading ? t('Loading...') : t('Choose...')}</option>
                 {provinces.data.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -179,9 +180,9 @@ export function CheckoutPage() {
               </select>
             </label>
             <label>
-              Ward / commune
+              {t('Ward / commune')}
               <select required disabled={!form.provinceId} value={form.wardId} onChange={(e) => setForm({ ...form, wardId: e.target.value })}>
-                <option value="">{wards.isLoading ? 'Loading...' : 'Choose...'}</option>
+                <option value="">{wards.isLoading ? t('Loading...') : t('Choose...')}</option>
                 {wards.data.map((w) => (
                   <option key={w.id} value={w.id}>
                     {w.name}
@@ -190,10 +191,10 @@ export function CheckoutPage() {
               </select>
             </label>
             <label>
-              Address
+              {t('Address')}
               <input
                 required
-                placeholder="House number, street"
+                placeholder={t('House number, street')}
                 value={form.shippingAddress}
                 onChange={(e) => setForm({ ...form, shippingAddress: e.target.value })}
                 autoComplete="address-line1"
@@ -203,11 +204,11 @@ export function CheckoutPage() {
           </>
         ) : (
           <label>
-            Address
+            {t('Address')}
             <textarea
               required
               rows={2}
-              placeholder="House number, street, ward, province"
+              placeholder={t('House number, street, ward, province')}
               value={form.shippingAddress}
               onChange={(e) => setForm({ ...form, shippingAddress: e.target.value })}
               autoComplete="street-address"
@@ -215,22 +216,22 @@ export function CheckoutPage() {
           </label>
         )}
         <fieldset>
-          <legend>Payment</legend>
+          <legend>{t('Payment')}</legend>
           {enabled.map((m) => (
             <label className="radio" key={m}>
               <input type="radio" name="paymentMethod" checked={method === m} onChange={() => setForm({ ...form, paymentMethod: m })} />
-              {m === 'COD' ? 'Cash on delivery' : 'VNPAY'}
+              {m === 'COD' ? t('Cash on delivery') : 'VNPAY'}
             </label>
           ))}
-          {enabled.length === 0 ? <p className="muted">This store has no payment method enabled.</p> : null}
+          {enabled.length === 0 ? <p className="muted">{t('This store has no payment method enabled.')}</p> : null}
         </fieldset>
         {error ? <p className="error" role="alert">{error}</p> : null}
         <button type="submit" className="btn wide" disabled={place.isPending || !method || (ghn && ghnFee === null)}>
-          {place.isPending ? 'Placing order...' : 'Place order'}
+          {place.isPending ? t('Placing order...') : t('Place order')}
         </button>
       </form>
       <aside className="summary">
-        <h2>Order summary</h2>
+        <h2>{t('Order summary')}</h2>
         {cart.lines.map(({ variant, product, quantity, label }) => (
           <p className="total-line" key={variant.id}>
             <span>
@@ -241,21 +242,21 @@ export function CheckoutPage() {
         ))}
         <DiscountBox />
         <p className="total-line">
-          <span>Subtotal</span>
+          <span>{t('Subtotal')}</span>
           <span>{money(cart.subtotal)}</span>
         </p>
         {discount.code ? (
           <p className="total-line">
-            <span>Discount {discount.code}</span>
+            <span>{t('Discount')} {discount.code}</span>
             <span>-{money(discount.amount)}</span>
           </p>
         ) : null}
         <p className="total-line">
-          <span>Shipping{ghn ? ' (GHN)' : ''}</span>
+          <span>{t('Shipping')}{ghn ? ' (GHN)' : ''}</span>
           <span>{feeLabel}</span>
         </p>
         <p className="total-line grand">
-          <span>Total</span>
+          <span>{t('Total')}</span>
           <span>{money(cart.subtotal - discount.amount + shippingFee)}</span>
         </p>
       </aside>

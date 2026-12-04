@@ -5,6 +5,7 @@ import { useShop } from '../lib/shop'
 import type { Product, PublishedPage } from '../lib/types'
 import { ProductCard } from '../components/ProductCard'
 import { createSections, renderPage } from '../builder/sections'
+import { t } from '../lib/i18n'
 
 // Renders the published page-builder version of `slug`; shows `fallback` when the
 // store hasn't published that page (404) so old stores keep their default home page.
@@ -27,12 +28,13 @@ export function BuilderPage({ slug, fallback }: { slug: string; fallback: ReactN
         renderProduct: (p) => <ProductCard product={p as Product} />,
         apps,
         shop: store.slug,
+        t,
       }),
     [products, collections, money, apps, store.slug],
   )
 
   // wait for products too, or grids flash "No products in this collection yet"
-  if ((loading && !page) || (productsLoading && !products.length)) return <p className="muted center">Loading...</p>
+  if ((loading && !page) || (productsLoading && !products.length)) return <p className="muted center">{t('Loading...')}</p>
   if (!page) return <>{fallback}</>
   return <>{renderPage(page.data, sections)}</>
 }

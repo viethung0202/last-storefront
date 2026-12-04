@@ -3,6 +3,7 @@ import { minPrice } from '../lib/format'
 import { useShop } from '../lib/shop'
 import { ProductCard } from '../components/ProductCard'
 import type { Product } from '../lib/types'
+import { t } from '../lib/i18n'
 
 type Sort = 'newest' | 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc'
 const COMPARE: Record<Sort, (a: Product, b: Product) => number> = {
@@ -21,12 +22,12 @@ export function CollectionPage({ slug }: { slug: string }) {
   const [category, setCategory] = useState('')
   const [inStock, setInStock] = useState(false)
   const collection = slug === 'all' ? null : collections.find((c) => c.slug === slug)
-  if (slug !== 'all' && !collection && collectionsLoading) return <p className="muted center">Loading...</p>
+  if (slug !== 'all' && !collection && collectionsLoading) return <p className="muted center">{t('Loading...')}</p>
   if (slug !== 'all' && !collection) {
     return (
       <section className="section">
-        <h1>Collection not found</h1>
-        <a href="#/collections/all">Back to catalog</a>
+        <h1>{t('Collection not found')}</h1>
+        <a href="#/collections/all">{t('Back to catalog')}</a>
       </section>
     )
   }
@@ -43,16 +44,16 @@ export function CollectionPage({ slug }: { slug: string }) {
 
   return (
     <section className="section">
-      <h1>{collection?.name ?? 'Catalog'}</h1>
+      <h1>{collection?.name ?? t('Catalog')}</h1>
       <div className="toolbar">
         {tags.length > 0 ? (
-          <div className="chips" role="group" aria-label="Filter by tag">
+          <div className="chips" role="group" aria-label={t('Filter by tag')}>
             <button type="button" className={tag === '' ? 'chip active' : 'chip'} onClick={() => setTag('')}>
-              All
+              {t('All')}
             </button>
-            {tags.map((t) => (
-              <button type="button" key={t} className={tag === t ? 'chip active' : 'chip'} onClick={() => setTag(t)}>
-                {t}
+            {tags.map((x) => (
+              <button type="button" key={x} className={tag === x ? 'chip active' : 'chip'} onClick={() => setTag(x)}>
+                {x}
               </button>
             ))}
           </div>
@@ -61,8 +62,8 @@ export function CollectionPage({ slug }: { slug: string }) {
         )}
         <div className="filters">
           {categories.length > 1 ? (
-            <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category">
-              <option value="">All categories</option>
+            <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t('Filter by category')}>
+              <option value="">{t('All categories')}</option>
               {categories.map(([slug, name]) => (
                 <option key={slug} value={slug}>
                   {name}
@@ -72,27 +73,27 @@ export function CollectionPage({ slug }: { slug: string }) {
           ) : null}
           <label className="sort">
             <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />
-            In stock only
+            {t('In stock only')}
           </label>
           <label className="sort">
-            Sort by
+            {t('Sort by')}
             <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-              <option value="newest">Newest</option>
-              <option value="name-asc">Alphabetically, A–Z</option>
-              <option value="name-desc">Alphabetically, Z–A</option>
-              <option value="price-asc">Price, low to high</option>
-              <option value="price-desc">Price, high to low</option>
+              <option value="newest">{t('Newest')}</option>
+              <option value="name-asc">{t('Alphabetically, A–Z')}</option>
+              <option value="name-desc">{t('Alphabetically, Z–A')}</option>
+              <option value="price-asc">{t('Price, low to high')}</option>
+              <option value="price-desc">{t('Price, high to low')}</option>
             </select>
           </label>
         </div>
       </div>
-      <p className="muted">{productsLoading && products.length === 0 ? 'Loading...' : `${shown.length} ${shown.length === 1 ? 'product' : 'products'}`}</p>
+      <p className="muted">{productsLoading && products.length === 0 ? t('Loading...') : t(shown.length === 1 ? '{count} product' : '{count} products', { count: shown.length })}</p>
       <div className="grid">
         {shown.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}
       </div>
-      {shown.length === 0 && !productsLoading ? <p className="muted">No products match.</p> : null}
+      {shown.length === 0 && !productsLoading ? <p className="muted">{t('No products match.')}</p> : null}
     </section>
   )
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useShop } from '../lib/shop'
 import { Placeholder } from './ProductCard'
+import { t } from '../lib/i18n'
 
 export function DiscountBox() {
   const { discount, money } = useShop()
@@ -14,16 +15,16 @@ export function DiscountBox() {
     <div className="discount-box">
       {discount.code ? (
         <p className="applied">
-          <strong>{discount.code}</strong> applied: -{money(discount.amount)}{' '}
+          <strong>{discount.code}</strong> {t('applied')}: -{money(discount.amount)}{' '}
           <button type="button" className="link" onClick={discount.clear}>
-            Remove
+            {t('Remove')}
           </button>
         </p>
       ) : (
         <form onSubmit={submit} className="inline-form">
-          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Discount code" aria-label="Discount code" />
+          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={t('Discount code')} aria-label={t('Discount code')} />
           <button type="submit" className="btn secondary">
-            Apply
+            {t('Apply')}
           </button>
         </form>
       )}
@@ -46,15 +47,15 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   return (
     <div className="drawer-root">
       <div className="overlay" onClick={onClose} />
-      <aside className="drawer" role="dialog" aria-modal="true" aria-label="Cart">
+      <aside className="drawer" role="dialog" aria-modal="true" aria-label={t('Cart')}>
         <div className="drawer-head">
-          <h2>Cart</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close cart">
+          <h2>{t('Cart')}</h2>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('Close cart')}>
             ×
           </button>
         </div>
         <div className="drawer-body">
-          {cart.lines.length === 0 ? <p className="muted">Your cart is empty.</p> : null}
+          {cart.lines.length === 0 ? <p className="muted">{t('Your cart is empty.')}</p> : null}
           {cart.lines.map(({ variant, product, quantity, label }) => (
             <article className="line" key={variant.id}>
               <div className="line-img">
@@ -67,15 +68,15 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 {label ? <small>{label}</small> : null}
                 <span>{money(variant.price)}</span>
                 <div className="qty">
-                  <button type="button" onClick={() => cart.setQuantity(variant.id, quantity - 1)} disabled={quantity <= 1} aria-label="Decrease quantity">
+                  <button type="button" onClick={() => cart.setQuantity(variant.id, quantity - 1)} disabled={quantity <= 1} aria-label={t('Decrease quantity')}>
                     −
                   </button>
                   <span aria-live="polite">{quantity}</span>
-                  <button type="button" onClick={() => cart.setQuantity(variant.id, quantity + 1)} disabled={quantity >= variant.stock} aria-label="Increase quantity">
+                  <button type="button" onClick={() => cart.setQuantity(variant.id, quantity + 1)} disabled={quantity >= variant.stock} aria-label={t('Increase quantity')}>
                     +
                   </button>
                   <button type="button" className="link" onClick={() => cart.remove(variant.id)}>
-                    Remove
+                    {t('Remove')}
                   </button>
                 </div>
               </div>
@@ -87,21 +88,21 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           <div className="drawer-foot">
             <DiscountBox />
             <p className="total-line">
-              <span>Subtotal</span>
+              <span>{t('Subtotal')}</span>
               <span>{money(cart.subtotal)}</span>
             </p>
             {discount.code ? (
               <p className="total-line">
-                <span>Discount</span>
+                <span>{t('Discount')}</span>
                 <span>-{money(discount.amount)}</span>
               </p>
             ) : null}
             <p className="total-line grand">
-              <span>Estimated total</span>
+              <span>{t('Estimated total')}</span>
               <span>{money(cart.subtotal - discount.amount)}</span>
             </p>
             <a className="btn" href="#/checkout" onClick={onClose}>
-              Check out
+              {t('Check out')}
             </a>
           </div>
         ) : null}

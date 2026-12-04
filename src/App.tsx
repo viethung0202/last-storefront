@@ -17,6 +17,7 @@ import { BuilderPage } from './pages/BuilderPage'
 import { HomePage, LastOrder as LastOrderPanel } from './pages/HomePage'
 import { ProductPage } from './pages/ProductPage'
 import './App.css'
+import { setLang, t } from './lib/i18n'
 
 // fashion.localhost / fashion.example.com -> resolve store by host; plain localhost/IP -> manual slug form
 const storeHost = /^[\d.]+$/.test(location.hostname) || !location.hostname.includes('.') ? null : location.hostname
@@ -45,27 +46,29 @@ function App() {
   if (!storeQuery.data) {
     return (
       <main className="landing">
-        <h1>{storeQuery.isLoading ? 'Loading store...' : 'Open a store'}</h1>
+        <h1>{storeQuery.isLoading ? t('Loading store...') : t('Open a store')}</h1>
         {storeQuery.error ? <p className="error">{storeQuery.error}</p> : null}
         {storeHost ? null : (
           <form onSubmit={openStore} className="inline-form">
-            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="store slug" aria-label="Store slug" />
+            <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={t('store slug')} aria-label={t('Store slug')} />
             <button type="submit" className="btn">
-              Open
+              {t('Open')}
             </button>
           </form>
         )}
       </main>
     )
   }
+  // before anything of the shop renders, so every t() below uses the store's language
+  setLang(storeQuery.data.theme?.language ?? 'vi')
   if (storeQuery.data.status === 'SUSPENDED') {
     return (
       <main className="landing">
         <h1>{storeQuery.data.name}</h1>
-        <p>This store is temporarily closed. Please come back later.</p>
+        <p>{t('This store is temporarily closed. Please come back later.')}</p>
         {changeStore ? (
           <button type="button" className="btn" onClick={changeStore}>
-            Open another store
+            {t('Open another store')}
           </button>
         ) : null}
       </main>
@@ -123,8 +126,8 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
   }, [route.name])
   useEffect(() => {
     if (route.name === 'home' || route.name === 'checkout') document.title = store.name
-    else if (route.name === 'collection') document.title = `Catalog – ${store.name}`
-    else if (route.name === 'account') document.title = `Account – ${store.name}`
+    else if (route.name === 'collection') document.title = `${t('Catalog')} – ${store.name}`
+    else if (route.name === 'account') document.title = `${t('Account')} – ${store.name}`
   }, [route, store.name])
 
   return (
@@ -164,7 +167,7 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
           </>
         ) : null}
         {route.name === 'page' ? (
-          <BuilderPage key={route.slug} slug={route.slug} fallback={<p className="error center">Page not found.</p>} />
+          <BuilderPage key={route.slug} slug={route.slug} fallback={<p className="error center">{t('Page not found.')}</p>} />
         ) : null}
       </main>
       <Footer onChangeStore={onChangeStore} />

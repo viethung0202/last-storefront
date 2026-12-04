@@ -3,6 +3,7 @@ import { useShop } from '../lib/shop'
 import { apiRequest, useQuery } from '../lib/api'
 import type { Product, Variant } from '../lib/types'
 import { Placeholder } from '../components/ProductCard'
+import { locale, t } from '../lib/i18n'
 
 const matches = (v: Variant, picked: Record<string, string>) => Object.entries(picked).every(([k, val]) => v.optionValues[k] === val)
 
@@ -20,8 +21,8 @@ export function ProductPage({ id }: { id: string }) {
   if (!product) {
     return (
       <section className="section">
-        <h1>Product not found</h1>
-        <a href="#/collections/all">Back to catalog</a>
+        <h1>{t('Product not found')}</h1>
+        <a href="#/collections/all">{t('Back to catalog')}</a>
       </section>
     )
   }
@@ -47,7 +48,7 @@ function ProductView({ product, money, onAdd }: { product: Product; money: (a: s
         {product.images.length > 1 ? (
           <div className="thumbs">
             {product.images.map((i, n) => (
-              <button type="button" key={i.id} className={n === image ? 'thumb active' : 'thumb'} onClick={() => setImage(n)} aria-label={`Show image ${n + 1}`}>
+              <button type="button" key={i.id} className={n === image ? 'thumb active' : 'thumb'} onClick={() => setImage(n)} aria-label={t('Show image {n}', { n: n + 1 })}>
                 <img src={i.url} alt="" />
               </button>
             ))}
@@ -60,7 +61,7 @@ function ProductView({ product, money, onAdd }: { product: Product; money: (a: s
         <p className="price big">
           {variant ? money(variant.price) : '—'}
           {sale ? <s>{money(variant!.compareAtPrice!)}</s> : null}
-          {sale ? <span className="badge sale">{wholesale ? 'Wholesale' : 'Sale'}</span> : null}
+          {sale ? <span className="badge sale">{wholesale ? t('Wholesale') : t('Sale')}</span> : null}
         </p>
         {product.options.map((option) => (
           <fieldset className="option" key={option.id}>
@@ -88,22 +89,22 @@ function ProductView({ product, money, onAdd }: { product: Product; money: (a: s
             })}
           </fieldset>
         ))}
-        <p className="muted">{!variant ? 'This combination is unavailable.' : hasStock ? `${variant.stock} in stock` : 'Sold out'}</p>
+        <p className="muted">{!variant ? t('This combination is unavailable.') : hasStock ? t('{count} in stock', { count: variant.stock }) : t('Sold out')}</p>
         <div className="qty big">
-          <button type="button" onClick={() => setQty(qty - 1)} disabled={qty <= 1} aria-label="Decrease quantity">
+          <button type="button" onClick={() => setQty(qty - 1)} disabled={qty <= 1} aria-label={t('Decrease quantity')}>
             −
           </button>
           <span aria-live="polite">{qty}</span>
-          <button type="button" onClick={() => setQty(qty + 1)} disabled={!variant || qty >= variant.stock} aria-label="Increase quantity">
+          <button type="button" onClick={() => setQty(qty + 1)} disabled={!variant || qty >= variant.stock} aria-label={t('Increase quantity')}>
             +
           </button>
         </div>
         <button type="button" className="btn wide" disabled={!hasStock} onClick={() => variant && onAdd(variant, qty)}>
-          {hasStock ? 'Add to cart' : 'Sold out'}
+          {hasStock ? t('Add to cart') : t('Sold out')}
         </button>
         {product.description ? <div className="description">{product.description}</div> : null}
         <Specs product={product} />
-        {product.tags.length > 0 ? <p className="muted">Tags: {product.tags.join(', ')}</p> : null}
+        {product.tags.length > 0 ? <p className="muted">{t('Tags')}: {product.tags.join(', ')}</p> : null}
       </div>
     </section>
   )
@@ -119,7 +120,7 @@ function Specs({ product }: { product: Product }) {
   const rows = fields.data.filter((f) => values[f.key] !== undefined && values[f.key] !== '')
   if (rows.length === 0) return null
   const show = (f: FieldDef, v: string | number | boolean) =>
-    f.type === 'BOOLEAN' ? (v ? 'Yes' : 'No') : f.type === 'DATE' ? new Date(`${v}T00:00:00`).toLocaleDateString() : String(v)
+    f.type === 'BOOLEAN' ? (v ? t('Yes') : t('No')) : f.type === 'DATE' ? new Date(`${v}T00:00:00`).toLocaleDateString(locale()) : String(v)
   return (
     <dl className="product-specs">
       {rows.map((f) => (

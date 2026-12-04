@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from './i18n'
 
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
 
@@ -15,7 +16,7 @@ export async function apiRequest<T>(
   })
   const data = await response.json().catch(() => null)
   if (!response.ok) {
-    throw new Error(data?.message ?? 'Request failed')
+    throw new Error(t(String(data?.message ?? 'Request failed')))
   }
   return data as T
 }
@@ -40,7 +41,7 @@ export function useQuery<T>(
     try {
       setData(await queryFn())
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Request failed')
+      setError(caught instanceof Error ? caught.message : t('Request failed'))
     } finally {
       setIsLoading(false)
     }
@@ -69,7 +70,7 @@ export function useMutation<TInput, TOutput>(
       await options.onSuccess?.(data, input)
       return data
     } catch (caught) {
-      options.onError?.(caught instanceof Error ? caught.message : 'Request failed')
+      options.onError?.(caught instanceof Error ? caught.message : t('Request failed'))
       throw caught
     } finally {
       setIsPending(false)

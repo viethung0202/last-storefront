@@ -19,6 +19,7 @@ npm run build
 - **Customer accounts** (`#/account`): register, sign in, order history; checkout prefills the account
 - **Theme settings** (`store.theme`): logo, announcement bar, menu, footer contact/social columns; header/footer use the home page palette (or the chosen one) and the accent colour
 - **App blocks**: blocks of installed third-party apps render as sandboxed iframes (no `allow-same-origin`); settings go in the query string, the app resizes itself with `postMessage({ type: 'hula:resize', height })`
+- **Vietnamese / English**: `lib/i18n.ts` `t('English text')` with `lib/vi.ts`; the store picks the language in Theme settings (`store.theme.language`, default Vietnamese). Shopper-facing backend errors are translated too
 - **B2B**: a signed-in wholesale customer sees wholesale prices everywhere (retail struck through); the server re-prices at checkout
 
 Nested blocks (a `slot` field such as `Columns.items`) are rendered by `renderPage`, which turns the child list into a component like Puck does.

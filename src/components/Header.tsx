@@ -1,6 +1,7 @@
 import { useShop } from '../lib/shop'
 import type { Route } from '../lib/route'
 import { useThemeLook } from './Footer'
+import { t } from '../lib/i18n'
 
 export function Header({ route }: { route: Route }) {
   const { store, collections, cart, openCart, account } = useShop()
@@ -17,12 +18,12 @@ export function Header({ route }: { route: Route }) {
         <a className="logo" href="#/">
           {theme.logoUrl ? <img src={theme.logoUrl} alt={store.name} /> : store.name}
         </a>
-        <nav aria-label="Main">
+        <nav aria-label={t('Main menu')}>
           <a href="#/" className={active('home')}>
-            Home
+            {t('Home')}
           </a>
           <a href="#/collections/all" className={active('collection', 'all')}>
-            Catalog
+            {t('Catalog')}
           </a>
           {menu.map((c) => (
             <a key={c.id} href={`#/collections/${c.slug}`} className={active('collection', c.slug)}>
@@ -34,15 +35,15 @@ export function Header({ route }: { route: Route }) {
           <a
             className="account-button"
             href="#/account"
-            aria-label={account.session ? `Account of ${account.session.customer.name}` : 'Sign in'}
-            title={account.session ? account.session.customer.name : 'Sign in'}
+            aria-label={account.session ? t('Account of {name}', { name: account.session.customer.name }) : t('Sign in')}
+            title={account.session ? account.session.customer.name : t('Sign in')}
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
             </svg>
           </a>
-          <button type="button" className="cart-button" onClick={openCart} aria-label={`Open cart, ${cart.count} items`}>
+          <button type="button" className="cart-button" onClick={openCart} aria-label={t('Open cart, {count} items', { count: cart.count })}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               <path d="M5 8h14l-1.2 11H6.2L5 8Z" />
               <path d="M9 8V6a3 3 0 0 1 6 0v2" />

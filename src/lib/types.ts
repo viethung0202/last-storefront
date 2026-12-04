@@ -6,6 +6,7 @@ export type Theme = {
   menu?: string[] // collection slugs; missing = every collection
   palette?: string // missing = follow the home page
   accent?: string
+  language?: 'vi' | 'en' // storefront language, missing = Vietnamese
   footer?: { about?: string; phone?: string; email?: string; address?: string; facebook?: string; instagram?: string; tiktok?: string }
 }
 
