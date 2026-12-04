@@ -6,6 +6,7 @@ import { useRoute } from './lib/route'
 import { ShopContext, useAccount, useCart, useDiscount } from './lib/shop'
 import type { Collection, LastOrder, Product, PublishedPage, Store } from './lib/types'
 import { accentVars } from './builder/sections'
+import type { InstalledApp } from './builder/sections'
 import { CartDrawer } from './components/CartDrawer'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
@@ -85,6 +86,7 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
   const homeQuery = useQuery<PublishedPage | null>(['site-page', store.slug, 'home'], () => apiRequest(`/stores/${store.slug}/site/home`), {
     initialData: null,
   })
+  const appsQuery = useQuery<InstalledApp[]>(['apps', store.slug], () => apiRequest(`/stores/${store.slug}/apps`), { initialData: [] })
   // Theme settings accent colour on <html>, so builder sections and the themed header/footer pick it up
   useEffect(() => {
     const vars = accentVars(store.theme?.accent)
@@ -145,6 +147,7 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
         },
         account,
         home: { page: homeQuery.error ? null : homeQuery.data, loading: homeQuery.isLoading },
+        apps: appsQuery.data,
       }}
     >
       <Header route={route} />

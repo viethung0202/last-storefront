@@ -9,7 +9,7 @@ import { createSections, renderPage } from '../builder/sections'
 // Renders the published page-builder version of `slug`; shows `fallback` when the
 // store hasn't published that page (404) so old stores keep their default home page.
 export function BuilderPage({ slug, fallback }: { slug: string; fallback: ReactNode }) {
-  const { store, products, productsLoading, collections, money, home } = useShop()
+  const { store, products, productsLoading, collections, money, home, apps } = useShop()
   const isHome = slug === 'home'
   const query = useQuery<PublishedPage | null>(
     ['site-page', store.slug, slug],
@@ -25,8 +25,10 @@ export function BuilderPage({ slug, fallback }: { slug: string; fallback: ReactN
         collections,
         money,
         renderProduct: (p) => <ProductCard product={p as Product} />,
+        apps,
+        shop: store.slug,
       }),
-    [products, collections, money],
+    [products, collections, money, apps, store.slug],
   )
 
   // wait for products too, or grids flash "No products in this collection yet"

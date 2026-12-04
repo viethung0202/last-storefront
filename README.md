@@ -18,6 +18,7 @@ npm run build
 - Cart drawer, discount codes, checkout (COD or VNPAY, flat or GHN shipping)
 - **Customer accounts** (`#/account`): register, sign in, order history; checkout prefills the account
 - **Theme settings** (`store.theme`): logo, announcement bar, menu, footer contact/social columns; header/footer use the home page palette (or the chosen one) and the accent colour
+- **App blocks**: blocks of installed third-party apps render as sandboxed iframes (no `allow-same-origin`); settings go in the query string, the app resizes itself with `postMessage({ type: 'hula:resize', height })`
 - **B2B**: a signed-in wholesale customer sees wholesale prices everywhere (retail struck through); the server re-prices at checkout
 
 Nested blocks (a `slot` field such as `Columns.items`) are rendered by `renderPage`, which turns the child list into a component like Puck does.
