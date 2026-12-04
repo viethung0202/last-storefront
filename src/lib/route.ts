@@ -7,17 +7,18 @@ export type Route =
   | { name: 'checkout' }
   | { name: 'cart' }
   | { name: 'page'; slug: string }
-  | { name: 'account' }
+  | { name: 'account'; action?: 'reset' | 'verify'; token?: string }
 
 // #/ , #/collections/:slug|all , #/products/:id , #/checkout , #/cart (opens the drawer), #/pages/:slug , #/account
+// #/account/reset/:token and #/account/verify/:token come from the links in account emails
 function parse(): Route {
-  const [a, b] = location.hash.replace(/^#\/?/, '').split('/')
+  const [a, b, c] = location.hash.replace(/^#\/?/, '').split('/')
   if (a === 'collections') return { name: 'collection', slug: b || 'all' }
   if (a === 'products' && b) return { name: 'product', id: b }
   if (a === 'checkout') return { name: 'checkout' }
   if (a === 'cart') return { name: 'cart' }
   if (a === 'pages' && b) return { name: 'page', slug: b }
-  if (a === 'account') return { name: 'account' }
+  if (a === 'account') return (b === 'reset' || b === 'verify') && c ? { name: 'account', action: b, token: c } : { name: 'account' }
   return { name: 'home' }
 }
 

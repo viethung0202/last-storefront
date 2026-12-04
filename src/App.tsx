@@ -159,7 +159,7 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
         {route.name === 'collection' ? <CollectionPage slug={route.slug} /> : null}
         {route.name === 'product' ? <ProductPage id={route.id} /> : null}
         {route.name === 'checkout' ? <CheckoutPage /> : null}
-        {route.name === 'account' ? <AccountPage /> : null}
+        {route.name === 'account' ? <AccountPage key={route.token ?? ''} action={route.action} token={route.token} /> : null}
         {route.name === 'home' || route.name === 'cart' ? (
           <>
             <LastOrderPanel />

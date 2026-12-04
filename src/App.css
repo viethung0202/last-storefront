@@ -222,3 +222,4 @@ label { display: grid; gap: 6px; font-size: 0.9rem; }
 .site-footer.sec-theme { margin-top: 0; background: var(--sec-surface); box-shadow: 0 0 0 100vmax var(--sec-surface); border-top: 0; }
 .site-footer.sec-theme a, .site-footer.sec-theme p, .site-footer.sec-theme .footer-note { color: var(--sec-muted); }
 .site-header.sec-theme :is(.cart-button, .account-button), .site-header.sec-theme .logo { color: inherit; }
+.notice { margin: 12px 0; padding: 10px 14px; border-radius: 8px; background: #fff7e0; color: #6b4e00; }

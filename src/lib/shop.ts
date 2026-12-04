@@ -96,7 +96,7 @@ export function useDiscount(slug: string, subtotal: number) {
 
 export type AccountSession = {
   token: string
-  customer: { id: string; email: string; name: string; companyName?: string | null; b2bDiscount?: string | null }
+  customer: { id: string; email: string; name: string; companyName?: string | null; b2bDiscount?: string | null; emailVerified?: boolean }
 }
 
 // Signed-in shopper for this store (token from /stores/:slug/account/login|register), kept per store.
