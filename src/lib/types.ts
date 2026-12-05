@@ -10,7 +10,7 @@ export type Theme = {
   footer?: { about?: string; phone?: string; email?: string; address?: string; facebook?: string; instagram?: string; tiktok?: string }
 }
 
-export type Store = { id: string; slug: string; name: string; currency: string; shippingFee?: string; status?: 'ACTIVE' | 'SUSPENDED'; theme?: Theme | null }
+export type Store = { id: string; slug: string; name: string; currency: string; status?: 'ACTIVE' | 'SUSPENDED'; theme?: Theme | null }
 
 export type PublishedPage = { slug: string; title: string; version: number; data: PageData }
 
@@ -38,28 +38,8 @@ export type Product = {
   category: { slug: string; name: string } | null
   collections: Array<{ collection: Collection }>
   images: Array<{ id: string; url: string; alt: string | null }>
+  modelUrl?: string | null
   options: Array<{ id: string; name: string; values: Array<{ id: string; value: string }> }>
   variants: Variant[]
   metafields?: Record<string, string | number | boolean>
 }
-
-export type PaymentMethod = 'COD' | 'VNPAY'
-
-export type Order = {
-  id: string
-  status: string
-  subtotal: string
-  discountCode: string | null
-  discountAmount: string
-  shippingFee: string
-  shippingAddress: string | null
-  carrier: string | null
-  trackingCode: string | null
-  shippingStatus: string | null
-  total: string
-  items: Array<{ id: string; productNameSnapshot: string; variantLabelSnapshot: string; unitPrice: string; quantity: number }>
-  payments: Array<{ method: PaymentMethod; status: string }>
-  paymentUrl?: string | null
-}
-
-export type LastOrder = { slug: string; id: string; email: string }

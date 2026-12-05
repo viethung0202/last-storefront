@@ -12,8 +12,7 @@ export function Placeholder({ name }: { name: string }) {
 }
 
 export function ProductCard({ product }: { product: Product }) {
-  const { money, account } = useShop()
-  const label = account.session?.customer.b2bDiscount ? t('Wholesale') : t('Sale')
+  const { money } = useShop()
   const cover = product.images[0]
   const sale = onSale(product)
   const out = soldOut(product)
@@ -22,7 +21,7 @@ export function ProductCard({ product }: { product: Product }) {
     <a className="card" href={`#/products/${product.id}`}>
       <div className="card-media">
         {cover ? <img src={cover.url} alt={cover.alt || product.name} loading="lazy" /> : <Placeholder name={product.name} />}
-        {out ? <span className="badge">{t('Sold out')}</span> : sale ? <span className="badge sale">{label}</span> : null}
+        {out ? <span className="badge">{t('Sold out')}</span> : sale ? <span className="badge sale">{t('Sale')}</span> : null}
       </div>
       {product.vendor ? <small className="vendor">{product.vendor}</small> : null}
       <strong className="card-title">{product.name}</strong>

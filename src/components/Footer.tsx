@@ -26,7 +26,7 @@ export function Footer({ onChangeStore }: { onChangeStore?: () => void }) {
     <footer className={`site-footer sec-theme ${look}`} style={{ '--footer-cols': 1 + (contact ? 1 : 0) + (socials.length ? 1 : 0) } as CSSProperties}>
       <div>
         <strong>{store.name}</strong>
-        <p>{info.about ?? t('Thanks for visiting. Browse the catalog and check out as a guest, no account needed.')}</p>
+        <p>{info.about ?? t('Thanks for visiting. Browse the catalog to see what we have.')}</p>
       </div>
       <div>
         <strong>{t('Shop')}</strong>
