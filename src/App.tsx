@@ -77,6 +77,7 @@ function App() {
 
 function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => void }) {
   const route = useRoute()
+  const [look, setLook] = useState<Record<string, unknown>>()
 
   const productsQuery = useQuery<Product[]>(['products', store.slug], () => apiRequest(`/stores/${store.slug}/products`), { initialData: [] })
   const collectionsQuery = useQuery<Collection[]>(['collections', store.slug], () => apiRequest(`/stores/${store.slug}/collections`), { initialData: [] })
@@ -109,6 +110,8 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
         money: (amount) => formatMoney(amount, store.currency),
         home: { page: homeQuery.error ? null : homeQuery.data, loading: homeQuery.isLoading },
         apps: appsQuery.data,
+        look,
+        setLook,
       }}
     >
       {/* a published "header" / "footer" page (drag-and-drop in the admin) replaces the Theme settings ones */}

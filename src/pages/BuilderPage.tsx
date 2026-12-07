@@ -4,7 +4,7 @@ import { apiRequest, useQuery } from '../lib/api'
 import { useShop } from '../lib/shop'
 import type { Product, PublishedPage } from '../lib/types'
 import { ProductCard } from '../components/ProductCard'
-import { createSections, LAYOUT_SLUGS, pageMeta, renderPage } from '../builder/sections'
+import { createSections, LAYOUT_SLUGS, pageLook, pageMeta, renderPage } from '../builder/sections'
 import type { CustomField, MetaobjectType, SectionContext } from '../builder/sections'
 import { t } from '../lib/i18n'
 
@@ -14,7 +14,7 @@ import { t } from '../lib/i18n'
 // that the ProductMain / CollectionMain block places.
 type Current = SectionContext['current']
 export function BuilderPage({ slug, fallback, current, main, loadingView }: { slug: string; fallback: ReactNode; current?: Current; main?: ReactNode; loadingView?: ReactNode }) {
-  const { store, products, productsLoading, collections, money, home, apps } = useShop()
+  const { store, products, productsLoading, collections, money, home, apps, look, setLook } = useShop()
   const isHome = slug === 'home'
   const query = useQuery<PublishedPage | null>(
     ['site-page', store.slug, slug],
@@ -67,10 +67,19 @@ export function BuilderPage({ slug, fallback, current, main, loadingView }: { sl
     setMeta('name', 'twitter:card', meta.image ? 'summary_large_image' : 'summary')
   }, [page, current, slug, isHome, store.name])
 
+  // a content page shares its look with the header/footer pages (cleared when it unmounts)
+  const isLayout = slug === LAYOUT_SLUGS.header || slug === LAYOUT_SLUGS.footer
+  const ownLook = useMemo(() => (isLayout ? undefined : pageLook(page?.data)), [isLayout, page])
+  useEffect(() => {
+    if (isLayout) return
+    setLook(ownLook)
+    return () => setLook(undefined)
+  }, [isLayout, ownLook, setLook])
+
   // wait for products too, or grids flash "No products in this collection yet"
   if ((loading && !page) || (productsLoading && !products.length)) return <>{loadingView === undefined ? <p className="muted center">{t('Loading...')}</p> : loadingView}</>
   if (!page) return <>{fallback}</>
-  return <>{renderPage(page.data, sections)}</>
+  return <>{renderPage(page.data, sections, isLayout ? look : undefined)}</>
 }
 
 // ponytail: tags are set in the browser, so Google (renders JS) sees them but Facebook/Zalo link previews don't;

@@ -12,6 +12,9 @@ export type Shop = {
   // published home page, loaded once: BuilderPage renders it, header/footer take its palette/font
   home: { page: PublishedPage | null; loading: boolean }
   apps: InstalledApp[] // installed third-party apps, their blocks render on builder pages
+  // look of the builder page being viewed (pageLook); the header/footer pages render with it
+  look?: Record<string, unknown>
+  setLook: (look?: Record<string, unknown>) => void
 }
 
 export const ShopContext = createContext<Shop>(null as unknown as Shop)
