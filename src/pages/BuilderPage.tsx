@@ -1,10 +1,10 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { apiRequest, useQuery } from '../lib/api'
 import { useShop } from '../lib/shop'
 import type { Product, PublishedPage } from '../lib/types'
 import { ProductCard } from '../components/ProductCard'
-import { createSections, renderPage } from '../builder/sections'
+import { createSections, LAYOUT_SLUGS, pageMeta, renderPage } from '../builder/sections'
 import type { CustomField, MetaobjectType, SectionContext } from '../builder/sections'
 import { t } from '../lib/i18n'
 
@@ -50,8 +50,38 @@ export function BuilderPage({ slug, fallback, current, main, loadingView }: { sl
     [products, collections, money, apps, store.slug, store.name, store.theme?.logoUrl, metafields.data, collectionMetafields.data, metaobjects.data, shared.data, current, main],
   )
 
+  // page SEO fields -> <title>, description and Open Graph tags (templates: the product/collection page sets its own)
+  useEffect(() => {
+    if (current || slug === LAYOUT_SLUGS.header || slug === LAYOUT_SLUGS.footer) return
+    if (!page) {
+      if (isHome) document.title = store.name // default home page (nothing published)
+      return
+    }
+    const meta = pageMeta(page.data, isHome ? store.name : `${page.title} – ${store.name}`)
+    document.title = meta.title
+    setMeta('name', 'description', meta.description)
+    setMeta('property', 'og:title', meta.title)
+    setMeta('property', 'og:description', meta.description)
+    setMeta('property', 'og:image', meta.image)
+    setMeta('property', 'og:type', 'website')
+    setMeta('name', 'twitter:card', meta.image ? 'summary_large_image' : 'summary')
+  }, [page, current, slug, isHome, store.name])
+
   // wait for products too, or grids flash "No products in this collection yet"
   if ((loading && !page) || (productsLoading && !products.length)) return <>{loadingView === undefined ? <p className="muted center">{t('Loading...')}</p> : loadingView}</>
   if (!page) return <>{fallback}</>
   return <>{renderPage(page.data, sections)}</>
+}
+
+// ponytail: tags are set in the browser, so Google (renders JS) sees them but Facebook/Zalo link previews don't;
+// those need the server to write the tags into index.html per URL.
+function setMeta(attr: 'name' | 'property', key: string, content: string) {
+  let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
+  if (!content) return el?.remove()
+  if (!el) {
+    el = document.createElement('meta')
+    el.setAttribute(attr, key)
+    document.head.append(el)
+  }
+  el.content = content
 }

@@ -94,8 +94,8 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
   const products = useMemo(() => productsQuery.data.filter((p) => p.status === 'ACTIVE' && p.variants.length > 0), [productsQuery.data])
 
   useEffect(() => {
-    if (route.name === 'home') document.title = store.name
-    else if (route.name === 'collection') document.title = `${t('Catalog')} – ${store.name}`
+    // home and builder pages: BuilderPage sets title + meta from the page's SEO fields
+    if (route.name === 'collection') document.title = `${t('Catalog')} – ${store.name}`
   }, [route, store.name])
 
   return (
