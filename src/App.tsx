@@ -96,8 +96,10 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
 
   useEffect(() => {
     // home and builder pages: BuilderPage sets title + meta from the page's SEO fields
-    if (route.name === 'collection') document.title = `${t('Catalog')} – ${store.name}`
-  }, [route, store.name])
+    if (route.name !== 'collection') return
+    const name = collectionsQuery.data.find((c) => c.slug === route.slug)?.name ?? t('Catalog') // "all" -> Catalog
+    document.title = `${name} – ${store.name}`
+  }, [route, store.name, collectionsQuery.data])
 
   return (
     <ShopContext.Provider
