@@ -78,7 +78,8 @@ label { display: grid; gap: 6px; font-size: 0.9rem; }
 /* builder pages: sections carry their own 24px gutter, so they line up with the header */
 .page:has(.sec-page) { padding-inline: 0; }
 .section { padding: 40px 0; }
-.landing { max-width: 420px; margin: 20vh auto; padding: 0 24px; text-align: center; }
+/* padding, not margin: a top margin collapses through <body> and moves it when the shop replaces this (CLS) */
+.landing { max-width: 420px; margin: 0 auto; padding: 20vh 24px 0; text-align: center; }
 .landing .inline-form { margin-top: 16px; }
 
 /* hero */

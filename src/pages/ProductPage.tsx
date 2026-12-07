@@ -17,7 +17,7 @@ export function ProductPage({ id }: { id: string }) {
     if (!product) return
     document.title = product.seoTitle || `${product.name} – ${store.name}`
     const meta = document.querySelector('meta[name="description"]') ?? document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'description' }))
-    meta.setAttribute('content', product.seoDescription || product.description || '')
+    meta.setAttribute('content', product.seoDescription || product.description || `${product.name} – ${store.name}`)
   }, [product, store.name])
 
   if (!product) {
