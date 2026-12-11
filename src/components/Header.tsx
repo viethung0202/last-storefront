@@ -2,6 +2,7 @@ import { useShop } from '../lib/shop'
 import type { Route } from '../lib/route'
 import { useThemeLook } from './Footer'
 import { t } from '../lib/i18n'
+import { SearchBox } from '../builder/sections'
 
 export function Header({ route }: { route: Route }) {
   const { store, collections } = useShop()
@@ -31,6 +32,7 @@ export function Header({ route }: { route: Route }) {
             </a>
           ))}
         </nav>
+        <SearchBox placeholder={t('Search products')} />
       </header>
     </>
   )

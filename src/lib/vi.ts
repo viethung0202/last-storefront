@@ -48,6 +48,8 @@ export const vi: Record<string, string> = {
   '{count} product': '{count} sản phẩm',
   '{count} products': '{count} sản phẩm',
   'No products match.': 'Không có sản phẩm phù hợp.',
+  'Search products': 'Tìm sản phẩm',
+  'Results for "{q}"': 'Kết quả cho "{q}"',
   // product
   'Product not found': 'Không tìm thấy sản phẩm',
   'Show image {n}': 'Xem ảnh {n}',

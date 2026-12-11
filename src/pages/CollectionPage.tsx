@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { apiRequest, useQuery } from '../lib/api'
 import { minPrice } from '../lib/format'
 import { useShop } from '../lib/shop'
 import { ProductCard } from '../components/ProductCard'
@@ -16,9 +17,16 @@ const COMPARE: Record<Sort, (a: Product, b: Product) => number> = {
   'price-desc': (a, b) => minPrice(b) - minPrice(a),
 }
 
-// slug "all" = whole catalog. Filtering and sorting are client-side (the API returns every product).
-export function CollectionPage({ slug }: { slug: string }) {
-  const { products, collections, productsLoading, collectionsLoading } = useShop()
+// slug "all" = whole catalog; q = search words (#/search/...): the backend search (accent-insensitive, ACTIVE only) picks
+// the products, then tag/category/stock filters and sorting are client-side like on a collection.
+export function CollectionPage({ slug, q }: { slug: string; q?: string }) {
+  const { store, products: all, collections, productsLoading: allLoading, collectionsLoading } = useShop()
+  const found = useQuery<Product[]>(['search', store.slug, q], () => apiRequest(`/stores/${store.slug}/products/search?q=${encodeURIComponent(q ?? '')}`), {
+    enabled: !!q,
+    initialData: [],
+  })
+  const products = q ? found.data.filter((p) => p.variants.length > 0) : all
+  const productsLoading = q ? found.isLoading : allLoading
   const [sort, setSort] = useState<Sort>('newest')
   const [tag, setTag] = useState('')
   const [category, setCategory] = useState('')
@@ -34,7 +42,8 @@ export function CollectionPage({ slug }: { slug: string }) {
     )
   }
 
-  const inCollection = products.filter((p) => !collection || p.collections.some((x) => x.collection.id === collection.id))
+  const inCollection = products
+    .filter((p) => !collection || p.collections.some((x) => x.collection.id === collection.id))
   const tags = [...new Set(inCollection.flatMap((p) => p.tags))].sort()
   // only categories present in this collection, so no option leads to an empty grid
   const categories = [...new Map(inCollection.flatMap((p) => (p.category ? [[p.category.slug, p.category.name] as const] : []))).entries()]
@@ -46,7 +55,7 @@ export function CollectionPage({ slug }: { slug: string }) {
 
   const view = (specs: boolean) => (
     <section className="section">
-      <h1>{collection?.name ?? t('Catalog')}</h1>
+      <h1>{q ? t('Results for "{q}"', { q }) : (collection?.name ?? t('Catalog'))}</h1>
       {specs && collection ? <Specs owner="COLLECTION" values={collection.metafields} /> : null}
       <div className="toolbar">
         {tags.length > 0 ? (

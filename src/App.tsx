@@ -96,6 +96,7 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
 
   useEffect(() => {
     // home and builder pages: BuilderPage sets title + meta from the page's SEO fields
+    if (route.name === 'search') document.title = `${route.q} – ${store.name}`
     if (route.name !== 'collection') return
     const name = collectionsQuery.data.find((c) => c.slug === route.slug)?.name ?? t('Catalog') // "all" -> Catalog
     document.title = `${name} – ${store.name}`
@@ -123,6 +124,7 @@ function Shop({ store, onChangeStore }: { store: Store; onChangeStore?: () => vo
       <main className="page">
         {productsQuery.error ? <p className="error">{productsQuery.error}</p> : null}
         {route.name === 'collection' ? <CollectionPage slug={route.slug} /> : null}
+        {route.name === 'search' ? <CollectionPage key={route.q} slug="all" q={route.q} /> : null}
         {route.name === 'product' ? <ProductPage id={route.id} /> : null}
         {route.name === 'home' ? <BuilderPage slug="home" fallback={<HomePage />} /> : null}
         {route.name === 'page' ? (
