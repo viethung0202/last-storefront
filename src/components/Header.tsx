@@ -2,7 +2,7 @@ import { useShop } from '../lib/shop'
 import type { Route } from '../lib/route'
 import { useThemeLook } from './Footer'
 import { t } from '../lib/i18n'
-import { SearchBox } from '../builder/sections'
+import { NavDrawer, SearchBox } from '../builder/sections'
 
 export function Header({ route }: { route: Route }) {
   const { store, collections } = useShop()
@@ -19,7 +19,7 @@ export function Header({ route }: { route: Route }) {
         <a className="logo" href="#/">
           {theme.logoUrl ? <img src={theme.logoUrl} alt={store.name} /> : store.name}
         </a>
-        <nav aria-label={t('Main menu')}>
+        <NavDrawer label={t('Main menu')} closeLabel={t('Close')}>
           <a href="#/" className={active('home')}>
             {t('Home')}
           </a>
@@ -31,7 +31,7 @@ export function Header({ route }: { route: Route }) {
               {c.name}
             </a>
           ))}
-        </nav>
+        </NavDrawer>
         <SearchBox placeholder={t('Search products')} />
       </header>
     </>

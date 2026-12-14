@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { lookClass } from '../builder/sections'
+import { lookClass, styleClass } from '../builder/sections'
 import { useShop } from '../lib/shop'
 import { t } from '../lib/i18n'
 
@@ -7,7 +7,7 @@ import { t } from '../lib/i18n'
 export function useThemeLook() {
   const { store, home } = useShop()
   const props = home.page?.data.root?.props ?? {}
-  return lookClass(store.theme?.palette ?? props.palette, props.font)
+  return lookClass(store.theme?.palette ?? props.palette, props.font) + styleClass(props.designStyle)
 }
 
 const SOCIALS = [

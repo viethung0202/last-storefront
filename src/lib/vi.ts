@@ -1,5 +1,14 @@
 // Vietnamese storefront text, keyed by the English source string (see i18n.ts).
 export const vi: Record<string, string> = {
+  // collection filters
+  Filters: 'Bộ lọc',
+  Close: 'Đóng',
+  'All products': 'Tất cả sản phẩm',
+  Category: 'Danh mục',
+  Price: 'Giá',
+  To: 'Đến',
+  'Lowest price': 'Giá thấp nhất',
+  'Highest price': 'Giá cao nhất',
   // shell
   'Loading store...': 'Đang tải cửa hàng...',
   'Open a store': 'Mở cửa hàng',
